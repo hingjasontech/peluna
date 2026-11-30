@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:hive_ce/hive.dart';
 
 import 'package:peluna/config/hive/hive_adapters.dart';
@@ -25,13 +26,17 @@ class HiveTestHarness {
   DiaryRepository get repository => DiaryRepository(box);
 
   /// Wraps [child] in a [ProviderScope] backed by the in-memory boxes.
-  Widget wrap(Widget child) {
+  ///
+  /// Pass [overrides] to swap services such as the credential hasher or the
+  /// biometric plugin for fakes in tests.
+  Widget wrap(Widget child, {List<Override> overrides = const []}) {
     return ProviderScope(
       overrides: [
         diaryRepositoryProvider.overrideWithValue(DiaryRepository(box)),
         settingsRepositoryProvider.overrideWithValue(
           SettingsRepository(settingsBox),
         ),
+        ...overrides,
       ],
       child: child,
     );

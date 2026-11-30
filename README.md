@@ -9,6 +9,8 @@ Offline, score-based diary app. Which
 - No BS cloud.
 - No BS ads.
 - You own everything.
+- Themes: Material, Catppuccin, and Nord, with light/dark modes and your own accent.
+- Optional app lock with a PIN, password, or biometrics.
 - Cross Platform (currently only support Android, because i am too lazy)
 
 > [!WARNING]

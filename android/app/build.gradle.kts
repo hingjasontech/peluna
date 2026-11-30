@@ -80,6 +80,12 @@ kotlin {
     }
 }
 
+dependencies {
+    // local_auth's biometric prompt needs an AppCompat theme on Android 8 and
+    // below; the styles.xml themes inherit from Theme.AppCompat.DayNight.
+    implementation("androidx.appcompat:appcompat:1.7.0")
+}
+
 flutter {
     source = "../.."
 }

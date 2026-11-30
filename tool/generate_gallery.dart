@@ -17,7 +17,10 @@ import 'package:peluna/config/router.dart';
 import 'package:peluna/data/diary_repository.dart';
 import 'package:peluna/data/settings_repository.dart';
 import 'package:peluna/models/diary_model.dart';
+import 'package:peluna/models/security_settings.dart';
 import 'package:peluna/providers/app_providers.dart';
+import 'package:peluna/providers/security_providers.dart';
+import 'package:peluna/security/credential_hasher.dart';
 import 'package:peluna/utils/utils.dart';
 import 'package:peluna/views/pages/settings_page.dart';
 
@@ -71,6 +74,7 @@ void main() {
         diaryBox = await Hive.openBox<Diary>('diaries', bytes: Uint8List(0));
         settingsBox = await Hive.openBox('settings', bytes: Uint8List(0));
         await _seedSampleData(diaryBox!);
+        await _seedAppLock(SettingsRepository(settingsBox!));
       });
 
       final captureKey = GlobalKey();
@@ -84,6 +88,7 @@ void main() {
             settingsRepositoryProvider.overrideWithValue(
               SettingsRepository(settingsBox!),
             ),
+            credentialHasherProvider.overrideWithValue(const _GalleryHasher()),
           ],
           child: RepaintBoundary(key: captureKey, child: const Peluna()),
         ),
@@ -99,6 +104,14 @@ void main() {
         });
         screens.add((id: id, title: title, image: image!));
       }
+
+      // App lock: the app starts locked, so the first screen is the PIN pad.
+      await snap('app-lock', 'App lock');
+      for (final digit in ['1', '2', '3', '4']) {
+        await tester.tap(find.text(digit));
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
 
       // Home: calendar with scores and the selected day's diary card.
       await snap('home', 'Home calendar');
@@ -167,6 +180,19 @@ void main() {
       await snap('week-start', 'Start of week');
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
+
+      // Theme picker, one theme's customization, and the security settings.
+      router.go('/settings/theme');
+      await tester.pumpAndSettle();
+      await snap('themes', 'Themes');
+
+      router.go('/settings/theme/catppuccin');
+      await tester.pumpAndSettle();
+      await snap('theme-customize', 'Theme customization');
+
+      router.go('/settings/security');
+      await tester.pumpAndSettle();
+      await snap('security', 'Security');
 
       // Analytics: lifetime summary, then a trailing range.
       router.go('/analytics');
@@ -283,6 +309,29 @@ Future<void> _seedSampleData(Box<Diary> box) async {
       'grateful',
     ]),
   );
+}
+
+/// Seeds an app lock so the gallery can show the unlock screen first.
+///
+/// The real PBKDF2 hasher is replaced by [_GalleryHasher] for the screenshots;
+/// only the UI matters here.
+Future<void> _seedAppLock(SettingsRepository settings) async {
+  await settings.setLockEnabled(true);
+  await settings.setLockMethod(LockMethod.pin);
+  await settings.setLockSecret('gallery:1234');
+  await settings.setLockPinLength(4);
+  await settings.setAutoLockSeconds(30);
+}
+
+class _GalleryHasher implements CredentialHasher {
+  const _GalleryHasher();
+
+  @override
+  Future<String> hash(String credential) async => 'gallery:$credential';
+
+  @override
+  Future<bool> verify(String credential, String encoded) async =>
+      encoded == 'gallery:$credential';
 }
 
 /// Lays the screenshots out in a grid on a single background image.

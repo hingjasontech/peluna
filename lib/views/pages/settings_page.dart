@@ -4,15 +4,21 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'package:peluna/models/theme_settings.dart';
 import 'package:peluna/models/week_start.dart';
 import 'package:peluna/providers/app_providers.dart';
+import 'package:peluna/providers/security_providers.dart';
 import 'package:peluna/providers/settings_providers.dart';
+import 'package:peluna/providers/theme_providers.dart';
 import 'package:peluna/utils/utils.dart';
 import 'package:peluna/views/widgets/about_settings_section.dart';
 import 'package:peluna/views/widgets/app_snack_bar.dart';
+import 'package:peluna/views/widgets/security_actions.dart';
 import 'package:peluna/views/widgets/settings_section.dart';
+import 'package:peluna/views/widgets/theme_mode_menu_widget.dart';
 import 'package:peluna/views/widgets/week_start_menu_widget.dart';
 
 /// Identifies the score visibility switch in widget tests.
@@ -25,6 +31,9 @@ class SettingsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final weekStart = ref.watch(weekStartProvider);
     final showScore = ref.watch(showCalendarScoreProvider);
+    final themeMode = ref.watch(themeModeProvider);
+    final themeSettings = ref.watch(themeSettingsProvider);
+    final lock = ref.watch(appLockProvider);
 
     return Align(
       alignment: Alignment.topCenter,
@@ -40,6 +49,32 @@ class SettingsPage extends ConsumerWidget {
                 SettingsSection(
                   title: 'Appearance',
                   children: [
+                    SettingsTile(
+                      title: 'Theme Mode',
+                      icon: Icons.brightness_6_outlined,
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(themeMode.label),
+                          const SizedBox(width: 4),
+                          const Icon(Icons.chevron_right),
+                        ],
+                      ),
+                      onTap: () => _pickThemeMode(context, ref),
+                    ),
+                    SettingsTile(
+                      title: 'Theme',
+                      icon: Icons.palette_outlined,
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(themeSettings.spec.label),
+                          const SizedBox(width: 4),
+                          const Icon(Icons.chevron_right),
+                        ],
+                      ),
+                      onTap: () => context.push('/settings/theme'),
+                    ),
                     SettingsTile(
                       title: 'Start of Week',
                       icon: Icons.calendar_view_week_outlined,
@@ -70,6 +105,38 @@ class SettingsPage extends ConsumerWidget {
                   ],
                 ),
                 SettingsSection(
+                  title: 'Security',
+                  children: [
+                    SettingsTile(
+                      title: 'App Lock',
+                      subtitle: lock.enabled
+                          ? 'On · ${lock.method.label}'
+                                '${lock.biometricEnabled ? ' · Biometrics' : ''}'
+                          : 'Off',
+                      icon: Icons.lock_outline,
+                      trailing: Switch(
+                        value: lock.enabled,
+                        onChanged: (value) {
+                          if (value) {
+                            enableAppLock(context, ref);
+                          } else {
+                            disableAppLock(context, ref);
+                          }
+                        },
+                      ),
+                      onTap: () => lock.enabled
+                          ? context.push('/settings/security')
+                          : enableAppLock(context, ref),
+                    ),
+                    if (lock.enabled)
+                      SettingsTile(
+                        title: 'Security Settings',
+                        icon: Icons.shield_outlined,
+                        onTap: () => context.push('/settings/security'),
+                      ),
+                  ],
+                ),
+                SettingsSection(
                   title: 'Data',
                   children: [
                     SettingsTile(
@@ -97,6 +164,21 @@ class SettingsPage extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+Future<void> _pickThemeMode(BuildContext context, WidgetRef ref) async {
+  final selected = await showDialog<ThemeMode>(
+    context: context,
+    builder: (_) => ThemeModeMenuWidget(selected: ref.read(themeModeProvider)),
+  );
+
+  if (selected == null) return;
+
+  ref.read(themeModeProvider.notifier).select(selected);
+
+  if (context.mounted) {
+    AppSnackBar.show(context, 'Theme mode: ${selected.label}');
   }
 }
 

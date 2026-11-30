@@ -56,6 +56,7 @@ class SettingsTile extends StatelessWidget {
   const SettingsTile({
     super.key,
     required this.title,
+    this.subtitle,
     this.icon,
     this.leading,
     this.trailing,
@@ -64,6 +65,7 @@ class SettingsTile extends StatelessWidget {
   });
 
   final String title;
+  final String? subtitle;
   final IconData? icon;
 
   /// A custom leading widget, for brand marks that are not in [Icons].
@@ -87,6 +89,12 @@ class SettingsTile extends StatelessWidget {
         title,
         style: danger ? TextStyle(color: colorScheme.error) : null,
       ),
+      subtitle: subtitle == null
+          ? null
+          : Text(
+              subtitle!,
+              style: danger ? TextStyle(color: colorScheme.error) : null,
+            ),
       trailing:
           trailing ??
           (onTap == null

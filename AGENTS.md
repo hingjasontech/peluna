@@ -30,6 +30,25 @@ CI pins Flutter 3.50.0 (Dart 3.14) and uses the committed lockfile. `flutter ana
 - Show snackbars through `AppSnackBar.show` / `AppSnackBar.showWith` in `lib/views/widgets/app_snack_bar.dart`. They share one floating style and duration; do not build `SnackBar` directly.
 - Tags use `TagPill` in both the diary editor and the tags page so the pill radius, padding, and colors stay identical.
 - The analytics page is intentionally animation-free. Keep the net score static instead of counting up.
+- Score colors stay semantic green→red in every theme. Do not let a theme's accent color replace them.
+
+## Themes
+
+- Themes are declared as `ThemeSpec` objects in `lib/config/themes/` and registered in `AppThemes.all` (`lib/config/themes/app_themes.dart`). Never hardcode a `ThemeData` in a page; build it from the active spec.
+- A spec exposes preset options only (`ThemeOption.color` / `ThemeOption.choice`) and must fill missing values with defaults in `normalize`. Do not add arbitrary color pickers.
+- Customizations are stored per theme in `ThemeSettings.overrides` (`theme_overrides` as JSON), so switching themes preserves each setup. Every theme screen must keep a reset action.
+- `lib/app.dart` builds the live light/dark themes from the selected spec. `AppTheme.light` / `AppTheme.dark` in `lib/config/theme.dart` remain the Material defaults and are asserted by `test/app_bar_alignment_test.dart`.
+- Catppuccin and Nord share `paletteTheme`; Material keeps stock component themes. Keep `appBarTheme.centerTitle` false for every theme.
+
+## App lock
+
+- `AppLockNotifier` in `lib/providers/security_providers.dart` is the source of truth. It reads/writes the settings box through `SettingsRepository`; UI code must not touch lock keys directly.
+- Credentials are PBKDF2-HMAC-SHA256 hashes (random salt, 120k iterations) produced by `lib/security/credential_hasher.dart`. Do not store the PIN/password in plain text and do not add a recovery path; a forgotten credential means the lock cannot be removed.
+- `LockGate` wraps the router through `MaterialApp.router(builder:)` and uses `Offstage` so router state survives unlocking. Cold start starts locked; returning from the background relocks only after the saved `autoLockSeconds` grace period.
+- Five failed attempts start an exponential lockout. Keep the failure counter and `lockoutUntil` persisted so restarting the app does not reset them.
+- Biometrics use `local_auth` behind `BiometricService`; web and desktop hide the option. Never call the plugin from tests directly; override `biometricServiceProvider` / `biometricAvailabilityProvider`.
+- Android needs `FlutterFragmentActivity` (`MainActivity.kt`), `USE_BIOMETRIC` in the manifest, and AppCompat parents in `values/styles.xml` + `values-night/styles.xml` with the `androidx.appcompat` dependency. Keep all four in place or biometric prompts crash on older Android versions.
+- Peluna's lock covers the app; diary files stay unencrypted on disk. Do not claim otherwise in the UI.
 
 ## Wiring
 
@@ -38,16 +57,17 @@ CI pins Flutter 3.50.0 (Dart 3.14) and uses the committed lockfile. `flutter ana
 - Hive adapters are generated from `lib/config/hive/hive_adapters.dart`. Never hand-edit `*.g.dart` or `*.g.yaml`; run build_runner after changing `Diary` or the adapter spec.
 - `diaryRevisionProvider` is an incrementing int, not a stream, because Riverpod skips equal states. New providers that must react to box changes should watch it.
 - `Diary.fromJson` intentionally throws when `date` is missing or invalid. Do not restore a `DateTime.now()` fallback; it used to overwrite today's entry during imports.
-- `lib/config/router.dart` is a 3-branch shell (`/`, `/analytics`, `/settings`); the diary editor and tags are root-navigator routes (`/diary`, `/diary/tags`).
+- `lib/config/router.dart` is a 3-branch shell (`/`, `/analytics`, `/settings`); the diary editor, tags, theme pages, and security settings are root-navigator routes (`/diary`, `/diary/tags`, `/settings/theme`, `/settings/theme/:themeId`, `/settings/security`).
 - `DiaryPage` intentionally blocks swipes to days without entries (except the day it opened on) and auto-saves the day being left. Preserve its custom horizontal drag handling.
-- Settings are grouped into `SettingsSection` cards (`Appearance`, `Data`, `About`) with `SettingsTile` rows from `lib/views/widgets/settings_section.dart`. Put new settings in the matching section, or add a new section/card, instead of a flat list of tiles. The “Check for Updates” row in About stays gated by `supportsAppUpdatesProvider`.
+- Settings are grouped into `SettingsSection` cards (`Appearance`, `Security`, `Data`, `About`) with `SettingsTile` rows from `lib/views/widgets/settings_section.dart`. Put new settings in the matching section, or add a new section/card, instead of a flat list of tiles. The “Check for Updates” row in About stays gated by `supportsAppUpdatesProvider`.
 - Updates only check GitHub and open the release page in the browser. Do not reintroduce `REQUEST_INSTALL_PACKAGES`, FileProvider APK sharing, or an in-app package installer: Play Protect flags that self-update pattern as harmful.
 - Update checks are manual only. Do not add startup or background update checks: Peluna stays offline until the user taps a link. Public URLs live in `lib/config/app_links.dart`.
 
 ## Tests
 
-- Use `HiveTestHarness` from `test/support/test_harness.dart`. It opens memory-backed boxes with `bytes: Uint8List(0)`; real Hive file writes inside widget tests do not resolve.
+- Use `HiveTestHarness` from `test/support/test_harness.dart`. It opens memory-backed boxes with `bytes: Uint8List(0)`; real Hive file writes inside widget tests do not resolve. Its `wrap` helper accepts extra Riverpod overrides for fakes.
 - Seed or mutate Hive inside `tester.runAsync`, then `await tester.pump()` (often followed by another pump or a short duration) so the change stream updates Riverpod.
+- `theme_test.dart` covers the theme catalog, persistence, picker, and reset. `security_test.dart` uses a fake `CredentialHasher` and the real `LockGate`; keep PBKDF2 out of widget tests because 120k iterations make them slow.
 - `flutter test` only runs `test/`; the gallery generator lives in `tool/` and must be run explicitly.
 
 ## Gallery
