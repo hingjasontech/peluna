@@ -8,17 +8,25 @@
     "file": "gallery.png",
     "columns": 4,
     "width": 2500,
-    "height": 3926,
-    "sha256": "b5a14dc4900a8f1605607602f830cf3c265111fd9c647ccf2153fd765d53f0e4"
+    "height": 5224,
+    "sha256": "cf8c4d721dc4abc4c86c30fc6fba8cbc894066404ec76a0a0dd31006e76a3ec9"
   },
   "screens": [
+    {
+      "id": "app-lock",
+      "title": "App lock",
+      "file": "screens/app-lock.png",
+      "width": 585,
+      "height": 1266,
+      "sha256": "6bf5c4d8df9c164256a271c3c40ed316d08ef9bfc1c47d9b0222fb2e54445ae7"
+    },
     {
       "id": "home",
       "title": "Home calendar",
       "file": "screens/home.png",
       "width": 585,
       "height": 1266,
-      "sha256": "7f182f64f605d693d24309df54816c7e46e41235ac24e9b004f306092f76b53d"
+      "sha256": "bfc0926376b43b6aab0761f7497e7581d10ee576aac6f490e6623e545ca940ea"
     },
     {
       "id": "home-scores-hidden",
@@ -26,7 +34,7 @@
       "file": "screens/home-scores-hidden.png",
       "width": 585,
       "height": 1266,
-      "sha256": "bfbdc3687cf8f7eb5003a54da1b92a5312e7be218145add27dec89992e256f32"
+      "sha256": "4bb1997c7b7339c18527c18d699676634ac9f34512bc9db8aafd03bec2a251df"
     },
     {
       "id": "diary",
@@ -34,7 +42,7 @@
       "file": "screens/diary.png",
       "width": 585,
       "height": 1266,
-      "sha256": "33e468c4595e715645049d934a78dda1cc357f33dfaf8c3c66d76748387dec47"
+      "sha256": "b9102c5090f35074c6f0052a70aad90a12efc43a520bb22d98bc2d94e1799333"
     },
     {
       "id": "score-picker",
@@ -42,7 +50,7 @@
       "file": "screens/score-picker.png",
       "width": 585,
       "height": 1266,
-      "sha256": "6c046277f7762459eda3a69e7b7e9ae289a373293da5670245f4f6c1e85d1563"
+      "sha256": "869bc0dd3bc3b89c05bdf9a1f3bd67cb23837829c796e3880add094b9fbaccde"
     },
     {
       "id": "weather-picker",
@@ -50,7 +58,7 @@
       "file": "screens/weather-picker.png",
       "width": 585,
       "height": 1266,
-      "sha256": "caffb79b2882034c53d26faee1763981534f1cc642988c2d866750d15c6c793c"
+      "sha256": "e814b77cf953904d4d81e8d06c9f1ea961d7a11cefce126728c99b6791e59173"
     },
     {
       "id": "tags",
@@ -66,7 +74,7 @@
       "file": "screens/settings.png",
       "width": 585,
       "height": 1266,
-      "sha256": "55a1ffc131ef5bec931a26b40b0f0ecfede63a7011a7cca083f3e99a66d3bae4"
+      "sha256": "3e5d0157757bbaa4af3fef18271797ade37bcec42e911efd03508d29d0c8054a"
     },
     {
       "id": "week-start",
@@ -74,7 +82,31 @@
       "file": "screens/week-start.png",
       "width": 585,
       "height": 1266,
-      "sha256": "b0363cc692754cdf669a037e5bf43e96a0192893f5e8fb13b6751351cf422814"
+      "sha256": "fb0000022ef5252c8930cb7e0dd85f4abddd3660352ab4cc5b36b4e32e138017"
+    },
+    {
+      "id": "themes",
+      "title": "Themes",
+      "file": "screens/themes.png",
+      "width": 585,
+      "height": 1266,
+      "sha256": "790caadbf90595feb6ab2de5860ce4c6804c846176e7497274bb2392156a5909"
+    },
+    {
+      "id": "theme-customize",
+      "title": "Theme customization",
+      "file": "screens/theme-customize.png",
+      "width": 585,
+      "height": 1266,
+      "sha256": "53a75eb3f3ae1643582d49455e421f817e7069e5ff306fa13ac4f292435b1010"
+    },
+    {
+      "id": "security",
+      "title": "Security",
+      "file": "screens/security.png",
+      "width": 585,
+      "height": 1266,
+      "sha256": "fa9f9a269aa8a8def572a9de78a6d18951fb39c94c531cb63d9cac485bcead56"
     },
     {
       "id": "analytics",
@@ -82,7 +114,7 @@
       "file": "screens/analytics.png",
       "width": 585,
       "height": 1266,
-      "sha256": "5778c28a9d26e44fb3baf6cedcc26b55c03de45f747183992375ddf85be4ceee"
+      "sha256": "898c2e97912c34d36ac113402138c1e3ad195547dda78bbec67f60b9b1ad626f"
     },
     {
       "id": "analytics-28-days",
@@ -90,7 +122,7 @@
       "file": "screens/analytics-28-days.png",
       "width": 585,
       "height": 1266,
-      "sha256": "6068a952a926475119eb2692ff1261aa728bd78da2cc50cf0b24e0e8587ed617"
+      "sha256": "159c050b96c2998fc6b61ed317022730b20e6f8cbecc0e5de8037211de4a5651"
     },
     {
       "id": "analytics-calendar",
@@ -98,7 +130,7 @@
       "file": "screens/analytics-calendar.png",
       "width": 585,
       "height": 1266,
-      "sha256": "27243fe7b7e2078902ba60f90aa064b794ee1c5885a3be73bbdfabdca3a6ab32"
+      "sha256": "94663826f655431b7eac65e660e3568c007a9d614ad949dafe2b78f37ac9fca9"
     }
   ]
 }
