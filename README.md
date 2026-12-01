@@ -54,30 +54,18 @@ Download the APK from the [latest release](https://github.com/hingjasontech/pelu
   </tr>
 </table>
 
-### Appearance
-
-<table>
-  <tr>
-    <td align="center"><img src="_gallery/screens/themes.png" width="220" alt="Theme picker"><br><sub>Theme picker</sub></td>
-    <td align="center"><img src="_gallery/screens/theme-customize.png" width="220" alt="Theme customization"><br><sub>Theme customization</sub></td>
-  </tr>
-</table>
-
-### Security
-
-<table>
-  <tr>
-    <td align="center"><img src="_gallery/screens/app-lock.png" width="220" alt="App lock"><br><sub>App lock</sub></td>
-    <td align="center"><img src="_gallery/screens/security.png" width="220" alt="Security settings"><br><sub>Security settings</sub></td>
-  </tr>
-</table>
-
 ### Settings
 
 <table>
   <tr>
+    <td align="center"><img src="_gallery/screens/app-lock.png" width="220" alt="App lock"><br><sub>App lock</sub></td>
     <td align="center"><img src="_gallery/screens/settings.png" width="220" alt="Settings"><br><sub>Settings</sub></td>
     <td align="center"><img src="_gallery/screens/week-start.png" width="220" alt="Start of week"><br><sub>Start of week</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="_gallery/screens/themes.png" width="220" alt="Theme picker"><br><sub>Theme picker</sub></td>
+    <td align="center"><img src="_gallery/screens/theme-customize.png" width="220" alt="Theme customization"><br><sub>Theme customization</sub></td>
+    <td align="center"><img src="_gallery/screens/security.png" width="220" alt="Security settings"><br><sub>Security settings</sub></td>
   </tr>
 </table>
 

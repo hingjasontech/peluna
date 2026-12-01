@@ -58,8 +58,6 @@ typedef _GalleryCategory = ({String id, String label});
 const List<_GalleryCategory> _galleryCategories = [
   (id: 'diary', label: 'Diary'),
   (id: 'analytics', label: 'Analytics'),
-  (id: 'appearance', label: 'Appearance'),
-  (id: 'security', label: 'Security'),
   (id: 'settings', label: 'Settings'),
 ];
 
@@ -122,7 +120,7 @@ void main() {
       }
 
       // App lock: the app starts locked, so the first screen is the PIN pad.
-      await snap('app-lock', 'App lock', 'security');
+      await snap('app-lock', 'App lock', 'settings');
       for (final digit in ['1', '2', '3', '4']) {
         await tester.tap(find.text(digit));
         await tester.pump();
@@ -200,15 +198,15 @@ void main() {
       // Theme picker, one theme's customization, and the security settings.
       router.go('/settings/theme');
       await tester.pumpAndSettle();
-      await snap('themes', 'Theme picker', 'appearance');
+      await snap('themes', 'Theme picker', 'settings');
 
       router.go('/settings/theme/catppuccin');
       await tester.pumpAndSettle();
-      await snap('theme-customize', 'Theme customization', 'appearance');
+      await snap('theme-customize', 'Theme customization', 'settings');
 
       router.go('/settings/security');
       await tester.pumpAndSettle();
-      await snap('security', 'Security settings', 'security');
+      await snap('security', 'Security settings', 'settings');
 
       // Analytics: lifetime summary, then a trailing range.
       router.go('/analytics');
