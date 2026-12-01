@@ -21,14 +21,6 @@
       "label": "Analytics"
     },
     {
-      "id": "appearance",
-      "label": "Appearance"
-    },
-    {
-      "id": "security",
-      "label": "Security"
-    },
-    {
       "id": "settings",
       "label": "Settings"
     }
@@ -116,40 +108,13 @@
       "sha256": "b94ef294ef41c899d453e64a411e8c9adb1acdb6fdcbca0c440bf7a4b62625e5"
     },
     {
-      "id": "themes",
-      "title": "Theme picker",
-      "category": "appearance",
-      "file": "screens/themes.png",
-      "width": 585,
-      "height": 1266,
-      "sha256": "b6b14d42fc1229a2a9481ef2a30a7dacd880a9cb69767cb942589be2b00da97b"
-    },
-    {
-      "id": "theme-customize",
-      "title": "Theme customization",
-      "category": "appearance",
-      "file": "screens/theme-customize.png",
-      "width": 585,
-      "height": 1266,
-      "sha256": "104a414a9909a29495e396ffbdc133bf6a0da2b82938328534c35b7fc292f1bf"
-    },
-    {
       "id": "app-lock",
       "title": "App lock",
-      "category": "security",
+      "category": "settings",
       "file": "screens/app-lock.png",
       "width": 585,
       "height": 1266,
       "sha256": "6bf5c4d8df9c164256a271c3c40ed316d08ef9bfc1c47d9b0222fb2e54445ae7"
-    },
-    {
-      "id": "security",
-      "title": "Security settings",
-      "category": "security",
-      "file": "screens/security.png",
-      "width": 585,
-      "height": 1266,
-      "sha256": "fa9f9a269aa8a8def572a9de78a6d18951fb39c94c531cb63d9cac485bcead56"
     },
     {
       "id": "settings",
@@ -168,6 +133,33 @@
       "width": 585,
       "height": 1266,
       "sha256": "fb0000022ef5252c8930cb7e0dd85f4abddd3660352ab4cc5b36b4e32e138017"
+    },
+    {
+      "id": "themes",
+      "title": "Theme picker",
+      "category": "settings",
+      "file": "screens/themes.png",
+      "width": 585,
+      "height": 1266,
+      "sha256": "b6b14d42fc1229a2a9481ef2a30a7dacd880a9cb69767cb942589be2b00da97b"
+    },
+    {
+      "id": "theme-customize",
+      "title": "Theme customization",
+      "category": "settings",
+      "file": "screens/theme-customize.png",
+      "width": 585,
+      "height": 1266,
+      "sha256": "104a414a9909a29495e396ffbdc133bf6a0da2b82938328534c35b7fc292f1bf"
+    },
+    {
+      "id": "security",
+      "title": "Security settings",
+      "category": "settings",
+      "file": "screens/security.png",
+      "width": 585,
+      "height": 1266,
+      "sha256": "fa9f9a269aa8a8def572a9de78a6d18951fb39c94c531cb63d9cac485bcead56"
     }
   ]
 }
