@@ -9,68 +9,152 @@
     "columns": 4,
     "width": 2500,
     "height": 5224,
-    "sha256": "cf8c4d721dc4abc4c86c30fc6fba8cbc894066404ec76a0a0dd31006e76a3ec9"
+    "sha256": "79831b3df2fd43c23558643da67535d7eff25994b3202cd2e5d0067067dec252"
   },
-  "screens": [
+  "categories": [
     {
-      "id": "app-lock",
-      "title": "App lock",
-      "file": "screens/app-lock.png",
-      "width": 585,
-      "height": 1266,
-      "sha256": "6bf5c4d8df9c164256a271c3c40ed316d08ef9bfc1c47d9b0222fb2e54445ae7"
+      "id": "diary",
+      "label": "Diary"
     },
+    {
+      "id": "analytics",
+      "label": "Analytics"
+    },
+    {
+      "id": "appearance",
+      "label": "Appearance"
+    },
+    {
+      "id": "security",
+      "label": "Security"
+    },
+    {
+      "id": "settings",
+      "label": "Settings"
+    }
+  ],
+  "screens": [
     {
       "id": "home",
       "title": "Home calendar",
+      "category": "diary",
       "file": "screens/home.png",
       "width": 585,
       "height": 1266,
-      "sha256": "bfc0926376b43b6aab0761f7497e7581d10ee576aac6f490e6623e545ca940ea"
+      "sha256": "41acc9325425808cddfc12446e4acae2a50e33cb87cfaaa2c383ccbcf3b522ff"
     },
     {
       "id": "home-scores-hidden",
       "title": "Scores hidden",
+      "category": "diary",
       "file": "screens/home-scores-hidden.png",
       "width": 585,
       "height": 1266,
-      "sha256": "4bb1997c7b7339c18527c18d699676634ac9f34512bc9db8aafd03bec2a251df"
+      "sha256": "9a308f9421a8e0c07ea122e6f63498b9c7552ef5bdb7115c0e704cd73a077c97"
     },
     {
       "id": "diary",
       "title": "Diary editor",
+      "category": "diary",
       "file": "screens/diary.png",
       "width": 585,
       "height": 1266,
-      "sha256": "b9102c5090f35074c6f0052a70aad90a12efc43a520bb22d98bc2d94e1799333"
+      "sha256": "baae6fa66a5c8ae6a4c6c5ba22d1837ae70f19229fc7fe29ac6e313a7a524cfd"
     },
     {
       "id": "score-picker",
       "title": "Score picker",
+      "category": "diary",
       "file": "screens/score-picker.png",
       "width": 585,
       "height": 1266,
-      "sha256": "869bc0dd3bc3b89c05bdf9a1f3bd67cb23837829c796e3880add094b9fbaccde"
+      "sha256": "1b052e4c1f541a1a7094109efe5f24a032a3ce9fbdabbfbe267c1a8cbe584534"
     },
     {
       "id": "weather-picker",
       "title": "Weather picker",
+      "category": "diary",
       "file": "screens/weather-picker.png",
       "width": 585,
       "height": 1266,
-      "sha256": "e814b77cf953904d4d81e8d06c9f1ea961d7a11cefce126728c99b6791e59173"
+      "sha256": "60d195c1733bd2261e8ccb9ea6437f3d9eacea2a33fe23d407b6f21092cf0098"
     },
     {
       "id": "tags",
       "title": "Tags editor",
+      "category": "diary",
       "file": "screens/tags.png",
       "width": 585,
       "height": 1266,
       "sha256": "9d57bd2ebcc1fe5f70c15872c045647c00fd6640df56bf4b12495b29751212f7"
     },
     {
+      "id": "analytics",
+      "title": "Analytics",
+      "category": "analytics",
+      "file": "screens/analytics.png",
+      "width": 585,
+      "height": 1266,
+      "sha256": "33a9f2247ec87ec6869ba105a96163b2053507147f9055522d86cf77553ac75f"
+    },
+    {
+      "id": "analytics-28-days",
+      "title": "28-day range",
+      "category": "analytics",
+      "file": "screens/analytics-28-days.png",
+      "width": 585,
+      "height": 1266,
+      "sha256": "8551f4893451abb456b8e06c4d1cfa413c6dc10cd15009d709bf6b658aee44e7"
+    },
+    {
+      "id": "analytics-calendar",
+      "title": "Analytics calendar",
+      "category": "analytics",
+      "file": "screens/analytics-calendar.png",
+      "width": 585,
+      "height": 1266,
+      "sha256": "b94ef294ef41c899d453e64a411e8c9adb1acdb6fdcbca0c440bf7a4b62625e5"
+    },
+    {
+      "id": "themes",
+      "title": "Theme picker",
+      "category": "appearance",
+      "file": "screens/themes.png",
+      "width": 585,
+      "height": 1266,
+      "sha256": "b6b14d42fc1229a2a9481ef2a30a7dacd880a9cb69767cb942589be2b00da97b"
+    },
+    {
+      "id": "theme-customize",
+      "title": "Theme customization",
+      "category": "appearance",
+      "file": "screens/theme-customize.png",
+      "width": 585,
+      "height": 1266,
+      "sha256": "104a414a9909a29495e396ffbdc133bf6a0da2b82938328534c35b7fc292f1bf"
+    },
+    {
+      "id": "app-lock",
+      "title": "App lock",
+      "category": "security",
+      "file": "screens/app-lock.png",
+      "width": 585,
+      "height": 1266,
+      "sha256": "6bf5c4d8df9c164256a271c3c40ed316d08ef9bfc1c47d9b0222fb2e54445ae7"
+    },
+    {
+      "id": "security",
+      "title": "Security settings",
+      "category": "security",
+      "file": "screens/security.png",
+      "width": 585,
+      "height": 1266,
+      "sha256": "fa9f9a269aa8a8def572a9de78a6d18951fb39c94c531cb63d9cac485bcead56"
+    },
+    {
       "id": "settings",
       "title": "Settings",
+      "category": "settings",
       "file": "screens/settings.png",
       "width": 585,
       "height": 1266,
@@ -79,58 +163,11 @@
     {
       "id": "week-start",
       "title": "Start of week",
+      "category": "settings",
       "file": "screens/week-start.png",
       "width": 585,
       "height": 1266,
       "sha256": "fb0000022ef5252c8930cb7e0dd85f4abddd3660352ab4cc5b36b4e32e138017"
-    },
-    {
-      "id": "themes",
-      "title": "Themes",
-      "file": "screens/themes.png",
-      "width": 585,
-      "height": 1266,
-      "sha256": "790caadbf90595feb6ab2de5860ce4c6804c846176e7497274bb2392156a5909"
-    },
-    {
-      "id": "theme-customize",
-      "title": "Theme customization",
-      "file": "screens/theme-customize.png",
-      "width": 585,
-      "height": 1266,
-      "sha256": "53a75eb3f3ae1643582d49455e421f817e7069e5ff306fa13ac4f292435b1010"
-    },
-    {
-      "id": "security",
-      "title": "Security",
-      "file": "screens/security.png",
-      "width": 585,
-      "height": 1266,
-      "sha256": "fa9f9a269aa8a8def572a9de78a6d18951fb39c94c531cb63d9cac485bcead56"
-    },
-    {
-      "id": "analytics",
-      "title": "Analytics",
-      "file": "screens/analytics.png",
-      "width": 585,
-      "height": 1266,
-      "sha256": "898c2e97912c34d36ac113402138c1e3ad195547dda78bbec67f60b9b1ad626f"
-    },
-    {
-      "id": "analytics-28-days",
-      "title": "28-day range",
-      "file": "screens/analytics-28-days.png",
-      "width": 585,
-      "height": 1266,
-      "sha256": "159c050b96c2998fc6b61ed317022730b20e6f8cbecc0e5de8037211de4a5651"
-    },
-    {
-      "id": "analytics-calendar",
-      "title": "Analytics calendar",
-      "file": "screens/analytics-calendar.png",
-      "width": 585,
-      "height": 1266,
-      "sha256": "94663826f655431b7eac65e660e3568c007a9d614ad949dafe2b78f37ac9fca9"
     }
   ]
 }
