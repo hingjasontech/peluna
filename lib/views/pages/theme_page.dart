@@ -7,7 +7,6 @@ import 'package:peluna/config/themes/theme_spec.dart';
 import 'package:peluna/providers/theme_providers.dart';
 import 'package:peluna/views/widgets/app_bar_widget.dart';
 import 'package:peluna/views/widgets/app_snack_bar.dart';
-import 'package:peluna/views/widgets/settings_section.dart';
 import 'package:peluna/views/widgets/theme_reset_dialog.dart';
 
 /// Lists every theme and lets the user apply, customize, or reset it.
@@ -17,7 +16,6 @@ class ThemePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(themeSettingsProvider);
-    final anyCustomized = AppThemes.all.any(settings.isCustomized);
 
     return Scaffold(
       appBar: AppBarWidget(title: const Text('Theme')),
@@ -28,34 +26,28 @@ class ThemePage extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 16,
-                children: [
-                  for (final spec in AppThemes.all)
-                    _ThemeCard(
-                      spec: spec,
-                      options: settings.optionsFor(spec),
-                      selected: settings.spec.id == spec.id,
-                      customized: settings.isCustomized(spec),
-                      onSelect: () => _select(context, ref, spec),
-                      onCustomize: () =>
-                          context.push('/settings/theme/${spec.id}'),
-                      onReset: () => _reset(context, ref, spec),
-                    ),
-                  if (anyCustomized)
-                    SettingsSection(
-                      title: 'Reset',
-                      children: [
-                        SettingsTile(
-                          title: 'Reset all theme customizations',
-                          subtitle: 'Every theme goes back to its defaults.',
-                          icon: Icons.restart_alt,
-                          onTap: () => _resetAll(context, ref),
-                        ),
-                      ],
-                    ),
-                ],
+              RadioGroup<String>(
+                groupValue: settings.spec.id,
+                onChanged: (id) {
+                  if (id == null) return;
+                  _select(context, ref, AppThemes.byId(id));
+                },
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 16,
+                  children: [
+                    for (final spec in AppThemes.all)
+                      _ThemeCard(
+                        spec: spec,
+                        options: settings.optionsFor(spec),
+                        customized: settings.isCustomized(spec),
+                        onSelect: () => _select(context, ref, spec),
+                        onCustomize: () =>
+                            context.push('/settings/theme/${spec.id}'),
+                        onReset: () => _reset(context, ref, spec),
+                      ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -82,39 +74,10 @@ Future<void> _reset(BuildContext context, WidgetRef ref, ThemeSpec spec) async {
   AppSnackBar.show(context, '${spec.label} reset to defaults.');
 }
 
-Future<void> _resetAll(BuildContext context, WidgetRef ref) async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: const Text('Reset all themes'),
-      content: const Text(
-        'Every theme goes back to its original colors and options.\n\n'
-        'Your selected theme stays the same.',
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(false),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(dialogContext).pop(true),
-          child: const Text('Reset'),
-        ),
-      ],
-    ),
-  );
-
-  if (confirmed != true || !context.mounted) return;
-
-  ref.read(themeSettingsProvider.notifier).resetAll();
-  AppSnackBar.show(context, 'All theme customizations reset.');
-}
-
 class _ThemeCard extends StatelessWidget {
   const _ThemeCard({
     required this.spec,
     required this.options,
-    required this.selected,
     required this.customized,
     required this.onSelect,
     required this.onCustomize,
@@ -123,7 +86,6 @@ class _ThemeCard extends StatelessWidget {
 
   final ThemeSpec spec;
   final Map<String, String> options;
-  final bool selected;
   final bool customized;
   final VoidCallback onSelect;
   final VoidCallback onCustomize;
@@ -132,7 +94,6 @@ class _ThemeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
 
     return Card.filled(
       margin: EdgeInsets.zero,
@@ -140,44 +101,23 @@ class _ThemeCard extends StatelessWidget {
       child: InkWell(
         onTap: onSelect,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          padding: const EdgeInsets.fromLTRB(8, 8, 16, 4),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
+                  Radio<String>(
+                    value: spec.id,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  const SizedBox(width: 4),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                spec.label,
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                            if (selected) ...[
-                              const SizedBox(width: 6),
-                              Icon(
-                                Icons.check_circle,
-                                size: 18,
-                                color: scheme.primary,
-                              ),
-                            ],
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          spec.description,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
+                    child: Text(
+                      spec.label,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -199,9 +139,9 @@ class _ThemeCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
               Row(
                 children: [
+                  const SizedBox(width: 8),
                   TextButton.icon(
                     onPressed: onCustomize,
                     icon: const Icon(Icons.tune, size: 18),
@@ -212,15 +152,6 @@ class _ThemeCard extends StatelessWidget {
                       onPressed: onReset,
                       icon: const Icon(Icons.restart_alt, size: 18),
                       label: const Text('Reset'),
-                    ),
-                  const Spacer(),
-                  if (selected)
-                    Text(
-                      'Active',
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: scheme.primary,
-                        fontWeight: FontWeight.w700,
-                      ),
                     ),
                 ],
               ),

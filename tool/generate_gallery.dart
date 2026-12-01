@@ -45,7 +45,23 @@ const String _screensDir = '$_outputDir/screens';
 const Duration _snackBarWait = Duration(seconds: 4);
 
 /// One captured screen, named so the landing page can use it on its own.
-typedef _GalleryScreen = ({String id, String title, ui.Image image});
+typedef _GalleryScreen = ({
+  String id,
+  String title,
+  String category,
+  ui.Image image,
+});
+
+/// The categories the site and README use to group the gallery.
+typedef _GalleryCategory = ({String id, String label});
+
+const List<_GalleryCategory> _galleryCategories = [
+  (id: 'diary', label: 'Diary'),
+  (id: 'analytics', label: 'Analytics'),
+  (id: 'appearance', label: 'Appearance'),
+  (id: 'security', label: 'Security'),
+  (id: 'settings', label: 'Settings'),
+];
 
 void main() {
   testWidgets('generates the README gallery and landing screens', (
@@ -95,18 +111,18 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      Future<void> snap(String id, String title) async {
+      Future<void> snap(String id, String title, String category) async {
         final image = await tester.runAsync(() async {
           final boundary =
               captureKey.currentContext!.findRenderObject()!
                   as RenderRepaintBoundary;
           return boundary.toImage(pixelRatio: _pixelRatio);
         });
-        screens.add((id: id, title: title, image: image!));
+        screens.add((id: id, title: title, category: category, image: image!));
       }
 
       // App lock: the app starts locked, so the first screen is the PIN pad.
-      await snap('app-lock', 'App lock');
+      await snap('app-lock', 'App lock', 'security');
       for (final digit in ['1', '2', '3', '4']) {
         await tester.tap(find.text(digit));
         await tester.pump();
@@ -114,14 +130,14 @@ void main() {
       await tester.pumpAndSettle();
 
       // Home: calendar with scores and the selected day's diary card.
-      await snap('home', 'Home calendar');
+      await snap('home', 'Home calendar', 'diary');
 
       // Home: score circles hidden with the eye button.
       await tester.tap(find.byIcon(Icons.visibility));
       await tester.pumpAndSettle();
       await tester.pump(_snackBarWait);
       await tester.pumpAndSettle();
-      await snap('home-scores-hidden', 'Scores hidden');
+      await snap('home-scores-hidden', 'Scores hidden', 'diary');
 
       await tester.tap(find.byIcon(Icons.visibility_off));
       await tester.pumpAndSettle();
@@ -133,26 +149,26 @@ void main() {
       await tester.pumpAndSettle();
       FocusManager.instance.primaryFocus?.unfocus();
       await tester.pumpAndSettle();
-      await snap('diary', 'Diary editor');
+      await snap('diary', 'Diary editor', 'diary');
 
       // Score picker.
       await tester.tap(find.byIcon(Icons.score));
       await tester.pumpAndSettle();
-      await snap('score-picker', 'Score picker');
+      await snap('score-picker', 'Score picker', 'diary');
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
 
       // Weather picker.
       await tester.tap(find.byIcon(Icons.sunny));
       await tester.pumpAndSettle();
-      await snap('weather-picker', 'Weather picker');
+      await snap('weather-picker', 'Weather picker', 'diary');
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
 
       // Tags editor.
       await tester.tap(find.byIcon(Icons.tag));
       await tester.pumpAndSettle();
-      await snap('tags', 'Tags editor');
+      await snap('tags', 'Tags editor', 'diary');
 
       // Back to the diary, then home.
       await tester.tap(find.byType(BackButton));
@@ -172,43 +188,43 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await snap('settings', 'Settings');
+      await snap('settings', 'Settings', 'settings');
 
       // Start of Week picker.
       await tester.tap(find.text('Start of Week'));
       await tester.pumpAndSettle();
-      await snap('week-start', 'Start of week');
+      await snap('week-start', 'Start of week', 'settings');
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
 
       // Theme picker, one theme's customization, and the security settings.
       router.go('/settings/theme');
       await tester.pumpAndSettle();
-      await snap('themes', 'Themes');
+      await snap('themes', 'Theme picker', 'appearance');
 
       router.go('/settings/theme/catppuccin');
       await tester.pumpAndSettle();
-      await snap('theme-customize', 'Theme customization');
+      await snap('theme-customize', 'Theme customization', 'appearance');
 
       router.go('/settings/security');
       await tester.pumpAndSettle();
-      await snap('security', 'Security');
+      await snap('security', 'Security settings', 'security');
 
       // Analytics: lifetime summary, then a trailing range.
       router.go('/analytics');
       await tester.pumpAndSettle();
-      await snap('analytics', 'Analytics');
+      await snap('analytics', 'Analytics', 'analytics');
 
       await tester.tap(find.text('Lifetime'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('28D'));
       await tester.pumpAndSettle();
-      await snap('analytics-28-days', '28-day range');
+      await snap('analytics-28-days', '28-day range', 'analytics');
 
       // Analytics: calendar and score mix below the fold.
       await tester.drag(find.byType(ListView).first, const Offset(0, -760));
       await tester.pumpAndSettle();
-      await snap('analytics-calendar', 'Analytics calendar');
+      await snap('analytics-calendar', 'Analytics calendar', 'analytics');
 
       router.go('/');
       await tester.pumpAndSettle();
@@ -395,13 +411,42 @@ Future<void> _writeGallery(
   final screensDir = Directory(_screensDir);
   screensDir.createSync(recursive: true);
 
-  final screenEntries = <Map<String, Object?>>[];
+  final categoryIds = {for (final category in _galleryCategories) category.id};
+  final categoryOrder = {
+    for (var index = 0; index < _galleryCategories.length; index++)
+      _galleryCategories[index].id: index,
+  };
   for (final screen in screens) {
+    if (!categoryIds.contains(screen.category)) {
+      throw StateError(
+        'Unknown gallery category "${screen.category}" for ${screen.id}.',
+      );
+    }
+  }
+
+  // The manifest is the site's source of truth, so keep it grouped by category
+  // while preserving the capture order inside each category.
+  final captureOrder = {
+    for (var index = 0; index < screens.length; index++)
+      screens[index].id: index,
+  };
+  final orderedScreens = [...screens]
+    ..sort((a, b) {
+      final byCategory =
+          (categoryOrder[a.category] ?? _galleryCategories.length) -
+          (categoryOrder[b.category] ?? _galleryCategories.length);
+      if (byCategory != 0) return byCategory;
+      return (captureOrder[a.id] ?? 0) - (captureOrder[b.id] ?? 0);
+    });
+
+  final screenEntries = <Map<String, Object?>>[];
+  for (final screen in orderedScreens) {
     final bytes = await _encodePng(screen.image);
     await File('$_screensDir/${screen.id}.png').writeAsBytes(bytes);
     screenEntries.add({
       'id': screen.id,
       'title': screen.title,
+      'category': screen.category,
       'file': 'screens/${screen.id}.png',
       'width': screen.image.width,
       'height': screen.image.height,
@@ -434,6 +479,10 @@ Future<void> _writeGallery(
       'height': gallery.height,
       'sha256': sha256.convert(galleryBytes).toString(),
     },
+    'categories': [
+      for (final category in _galleryCategories)
+        {'id': category.id, 'label': category.label},
+    ],
     'screens': screenEntries,
   };
 

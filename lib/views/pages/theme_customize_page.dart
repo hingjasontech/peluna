@@ -7,31 +7,22 @@ import 'package:peluna/providers/theme_providers.dart';
 import 'package:peluna/views/widgets/app_bar_widget.dart';
 import 'package:peluna/views/widgets/app_snack_bar.dart';
 import 'package:peluna/views/widgets/settings_section.dart';
-import 'package:peluna/views/widgets/theme_preview_card.dart';
 import 'package:peluna/views/widgets/theme_reset_dialog.dart';
 
-/// Lets the user tune one theme, with a live preview and a reset action.
-class ThemeCustomizePage extends ConsumerStatefulWidget {
+/// Lets the user tune one theme and reset it to its defaults.
+class ThemeCustomizePage extends ConsumerWidget {
   const ThemeCustomizePage({super.key, required this.themeId});
 
   final String themeId;
 
   @override
-  ConsumerState<ThemeCustomizePage> createState() => _ThemeCustomizePageState();
-}
-
-class _ThemeCustomizePageState extends ConsumerState<ThemeCustomizePage> {
-  Brightness? _previewBrightness;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(themeSettingsProvider);
-    final spec = AppThemes.byId(widget.themeId);
+    final spec = AppThemes.byId(themeId);
     final options = settings.optionsFor(spec);
-    final brightness = _previewBrightness ?? Theme.of(context).brightness;
+    final brightness = Theme.of(context).brightness;
     final active = settings.spec.id == spec.id;
     final customized = settings.isCustomized(spec);
-    final theme = Theme.of(context);
 
     return Scaffold(
       appBar: AppBarWidget(title: Text('Customize ${spec.label}')),
@@ -46,40 +37,6 @@ class _ThemeCustomizePageState extends ConsumerState<ThemeCustomizePage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 16,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Preview',
-                          style: theme.textTheme.titleMedium,
-                        ),
-                      ),
-                      SegmentedButton<Brightness>(
-                        showSelectedIcon: false,
-                        segments: const [
-                          ButtonSegment(
-                            value: Brightness.light,
-                            icon: Icon(Icons.light_mode_outlined, size: 18),
-                            label: Text('Light'),
-                          ),
-                          ButtonSegment(
-                            value: Brightness.dark,
-                            icon: Icon(Icons.dark_mode_outlined, size: 18),
-                            label: Text('Dark'),
-                          ),
-                        ],
-                        selected: {brightness},
-                        onSelectionChanged: (selection) {
-                          setState(() => _previewBrightness = selection.first);
-                        },
-                      ),
-                    ],
-                  ),
-                  ThemePreviewCard(
-                    spec: spec,
-                    options: options,
-                    brightness: brightness,
-                  ),
                   if (!active)
                     FilledButton.icon(
                       onPressed: () {
@@ -113,7 +70,7 @@ class _ThemeCustomizePageState extends ConsumerState<ThemeCustomizePage> {
                             : 'This theme already uses its defaults.',
                         icon: Icons.restart_alt,
                         onTap: customized
-                            ? () => _reset(context, spec, customized)
+                            ? () => _reset(context, ref, spec, customized)
                             : null,
                       ),
                     ],
@@ -126,20 +83,21 @@ class _ThemeCustomizePageState extends ConsumerState<ThemeCustomizePage> {
       ),
     );
   }
+}
 
-  Future<void> _reset(
-    BuildContext context,
-    ThemeSpec spec,
-    bool customized,
-  ) async {
-    if (!customized) return;
+Future<void> _reset(
+  BuildContext context,
+  WidgetRef ref,
+  ThemeSpec spec,
+  bool customized,
+) async {
+  if (!customized) return;
 
-    final confirmed = await confirmThemeReset(context, spec);
-    if (!confirmed || !context.mounted) return;
+  final confirmed = await confirmThemeReset(context, spec);
+  if (!confirmed || !context.mounted) return;
 
-    ref.read(themeSettingsProvider.notifier).resetTheme(spec.id);
-    AppSnackBar.show(context, '${spec.label} reset to defaults.');
-  }
+  ref.read(themeSettingsProvider.notifier).resetTheme(spec.id);
+  AppSnackBar.show(context, '${spec.label} reset to defaults.');
 }
 
 class _OptionSection extends StatelessWidget {

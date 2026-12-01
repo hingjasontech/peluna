@@ -140,16 +140,35 @@ void main() {
     expect(find.text('Material'), findsOneWidget);
     expect(find.text('Catppuccin'), findsOneWidget);
     expect(find.text('Nord'), findsOneWidget);
-    expect(find.text('Active'), findsOneWidget);
+    expect(find.byType(Radio<String>), findsNWidgets(3));
+    expect(
+      tester
+          .widget<RadioGroup<String>>(find.byType(RadioGroup<String>))
+          .groupValue,
+      'material',
+    );
 
-    await tester.tap(find.text('Catppuccin'));
+    await tester.tap(find.byType(Radio<String>).at(1));
     await tester.pumpAndSettle();
 
     expect(
       SettingsRepository(hive.settingsBox).themeSettings.themeId,
       'catppuccin',
     );
-    expect(find.text('Active'), findsOneWidget);
+    expect(
+      tester
+          .widget<RadioGroup<String>>(find.byType(RadioGroup<String>))
+          .groupValue,
+      'catppuccin',
+    );
+
+    await tester.tap(find.text('Material'));
+    await tester.pumpAndSettle();
+
+    expect(
+      SettingsRepository(hive.settingsBox).themeSettings.themeId,
+      'material',
+    );
   });
 
   testWidgets('customizing a theme persists and reset restores defaults', (
@@ -161,6 +180,8 @@ void main() {
       ),
     );
     await tester.pump();
+
+    expect(find.text('Preview'), findsNothing);
 
     final peach = find.text('Peach');
     await tester.ensureVisible(peach);

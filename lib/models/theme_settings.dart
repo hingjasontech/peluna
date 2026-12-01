@@ -68,6 +68,4 @@ class ThemeSettings {
     };
     return ThemeSettings(themeId: this.themeId, overrides: next);
   }
-
-  ThemeSettings resetAll() => ThemeSettings(themeId: themeId);
 }

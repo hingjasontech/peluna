@@ -42,11 +42,6 @@ class ThemeSettingsNotifier extends Notifier<ThemeSettings> {
     await _save();
   }
 
-  Future<void> resetAll() async {
-    state = state.resetAll();
-    await _save();
-  }
-
   Future<void> _save() =>
       ref.read(settingsRepositoryProvider).saveThemeSettings(state);
 }
