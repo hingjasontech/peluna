@@ -17,6 +17,7 @@ import 'package:peluna/data/diary_repository.dart';
 import 'package:peluna/data/settings_repository.dart';
 import 'package:peluna/models/diary_model.dart';
 import 'package:peluna/providers/app_providers.dart';
+import 'package:peluna/providers/theme_providers.dart';
 import 'package:peluna/utils/utils.dart';
 
 /// Logical phone viewport used by the app and the README gallery.
@@ -26,14 +27,26 @@ const Size _screenSize = Size(390, 844);
 const double _pixelRatio = 2;
 
 const String _outputDir = 'build/landing';
+const String _themesDir = '$_outputDir/themes';
 
 /// The landing hero is intentionally pinned to the week shown in the design
 /// reference. The UI itself is still rendered from the current app widgets, so
 /// a UI change updates the image; only the sample calendar data is fixed.
 final DateTime _heroDay = DateTime(2026, 11, 17);
 
+/// The theme showcase on the landing page swaps between these captures.
+const List<({String id, String label})> _themeVariants = [
+  (id: 'material', label: 'Material'),
+  (id: 'catppuccin', label: 'Catppuccin'),
+  (id: 'nord', label: 'Nord'),
+];
+
+const List<ThemeMode> _themeModes = [ThemeMode.light, ThemeMode.dark];
+
 void main() {
-  testWidgets('generates the landing hero and OG image', (tester) async {
+  testWidgets('generates the landing hero, OG image, and theme screenshots', (
+    tester,
+  ) async {
     await tester.runAsync(_loadSdkFonts);
 
     final previousPlatform = debugDefaultTargetPlatformOverride;
@@ -50,6 +63,7 @@ void main() {
     Box? settingsBox;
     ui.Image? heroImage;
     ui.Image? ogImage;
+    final themeImages = <String, ui.Image>{};
 
     try {
       await tester.runAsync(() async {
@@ -79,19 +93,44 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      heroImage = await tester.runAsync(() async {
-        final boundary =
-            captureKey.currentContext!.findRenderObject()!
-                as RenderRepaintBoundary;
-        return boundary.toImage(pixelRatio: _pixelRatio);
-      });
-      if (heroImage == null) {
-        throw StateError('Could not capture the home screen.');
+      Future<ui.Image> capture(String label) async {
+        final image = await tester.runAsync(() async {
+          final boundary =
+              captureKey.currentContext!.findRenderObject()!
+                  as RenderRepaintBoundary;
+          return boundary.toImage(pixelRatio: _pixelRatio);
+        });
+        if (image == null) {
+          throw StateError('Could not capture $label.');
+        }
+        return image;
       }
+
+      heroImage = await capture('the home screen');
 
       ogImage = await tester.runAsync(() => _composeOgImage(heroImage!));
       if (ogImage == null) {
         throw StateError('Could not compose the OG image.');
+      }
+
+      // Reuse the live app so the theme captures keep the same pinned fixture
+      // and sample entry as the hero.
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(Peluna)),
+      );
+      for (final theme in _themeVariants) {
+        for (final mode in _themeModes) {
+          await tester.runAsync(() async {
+            await container
+                .read(themeSettingsProvider.notifier)
+                .selectTheme(theme.id);
+            await container.read(themeModeProvider.notifier).select(mode);
+          });
+          await tester.pumpAndSettle();
+          themeImages['${theme.id}-${mode.name}'] = await capture(
+            '${theme.label} ${mode.name}',
+          );
+        }
       }
 
       await tester.runAsync(() async {
@@ -99,12 +138,36 @@ void main() {
         if (!output.existsSync()) {
           output.createSync(recursive: true);
         }
+        final themesOutput = Directory(_themesDir);
+        if (!themesOutput.existsSync()) {
+          themesOutput.createSync(recursive: true);
+        }
 
         final heroBytes = await _encodePng(heroImage!);
         final ogBytes = await _encodePng(ogImage!);
 
         await File('$_outputDir/home.png').writeAsBytes(heroBytes);
         await File('$_outputDir/og.png').writeAsBytes(ogBytes);
+
+        final themeEntries = <Map<String, Object?>>[];
+        for (final theme in _themeVariants) {
+          for (final mode in _themeModes) {
+            final key = '${theme.id}-${mode.name}';
+            final image = themeImages[key]!;
+            final bytes = await _encodePng(image);
+            final file = 'themes/$key.png';
+            await File('$_outputDir/$file').writeAsBytes(bytes);
+            themeEntries.add({
+              'id': theme.id,
+              'label': theme.label,
+              'mode': mode.name,
+              'file': file,
+              'width': image.width,
+              'height': image.height,
+              'sha256': sha256.convert(bytes).toString(),
+            });
+          }
+        }
 
         final manifest = <String, Object?>{
           'appVersion': _readAppVersion(),
@@ -139,6 +202,7 @@ void main() {
             'height': ogImage.height,
             'sha256': sha256.convert(ogBytes).toString(),
           },
+          'themes': themeEntries,
         };
 
         await File('$_outputDir/manifest.json').writeAsString(
@@ -148,6 +212,9 @@ void main() {
     } finally {
       heroImage?.dispose();
       ogImage?.dispose();
+      for (final image in themeImages.values) {
+        image.dispose();
+      }
 
       await tester.runAsync(() async {
         await diaryBox?.close();
@@ -164,6 +231,14 @@ void main() {
     expect(File('$_outputDir/home.png').existsSync(), isTrue);
     expect(File('$_outputDir/og.png').existsSync(), isTrue);
     expect(File('$_outputDir/manifest.json').existsSync(), isTrue);
+    for (final theme in _themeVariants) {
+      for (final mode in _themeModes) {
+        expect(
+          File('$_themesDir/${theme.id}-${mode.name}.png').existsSync(),
+          isTrue,
+        );
+      }
+    }
   });
 }
 

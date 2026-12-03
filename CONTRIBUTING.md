@@ -45,10 +45,11 @@ screen, pinned to Nov 10–17, 2026 so the image only changes when the UI does:
 flutter test tool/generate_landing_hero.dart
 ```
 
-This writes `build/landing/home.png`, `og.png`, and `manifest.json`. The
-`publish-hero` job in `Android Release` runs after a successful `v*` release,
-regenerates the per-screen gallery, and pushes both sets of assets to the site
-repo, skipping the push when every file is byte-identical.
+This writes `build/landing/home.png`, `og.png`, `manifest.json`, and six
+theme captures under `build/landing/themes/`. The `publish-hero` job in
+`Android Release` runs after a successful `v*` release, regenerates the
+per-screen gallery, and pushes the rendered assets to the site repo, skipping
+the push when every file is byte-identical.
 
 On the site, the files land in:
 
@@ -59,6 +60,7 @@ src/assets/og/og.png
 src/assets/gallery/gallery.png
 src/assets/gallery/manifest.json
 src/assets/gallery/screens/<id>.png
+src/assets/themes/<theme>-<mode>.png
 ```
 
 Use the gallery manifest to render the screens in order; do not crop the
@@ -67,9 +69,9 @@ composite `gallery.png`.
 One-time site repo setup:
 
 1. Create the Astro repo with placeholders at `src/assets/hero/home.png` and
-   `src/assets/og/og.png`. The workflow also writes the hero manifest and the
-   `src/assets/gallery/` tree; add placeholder gallery files there too if the
-   site imports the gallery before the first release.
+   `src/assets/og/og.png`. The workflow also writes the hero manifest, the
+   `src/assets/gallery/` tree, and `src/assets/themes/`; add placeholder files
+   there too if the site imports them before the first release.
 2. Generate a deploy key outside this repo:
 
    ```sh

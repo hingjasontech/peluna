@@ -69,13 +69,6 @@ Download the APK from the [latest release](https://github.com/hingjasontech/pelu
   </tr>
 </table>
 
-<details>
-<summary>All screens at a glance</summary>
-
-![Gallery](_gallery/gallery.png)
-
-</details>
-
 ## Contributing
 
 [CONTRIBUTING.md](./CONTRIBUTING.md).

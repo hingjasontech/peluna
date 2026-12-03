@@ -178,7 +178,7 @@ jobs:
       - name: Install dependencies
         run: flutter pub get --enforce-lockfile
 
-      - name: Generate landing hero
+      - name: Generate landing hero and theme screenshots
         env:
           HERO_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
@@ -220,13 +220,14 @@ jobs:
           cmp -s _gallery/gallery.png site-repo/src/assets/gallery/gallery.png || changed=1
           cmp -s _gallery/manifest.json site-repo/src/assets/gallery/manifest.json || changed=1
           diff -rq _gallery/screens site-repo/src/assets/gallery/screens >/dev/null || changed=1
+          diff -rq build/landing/themes site-repo/src/assets/themes >/dev/null || changed=1
 
           if [ "$changed" -eq 0 ]; then
             echo "Landing assets are unchanged; skipping."
             exit 0
           fi
 
-          mkdir -p site-repo/src/assets/hero site-repo/src/assets/og site-repo/src/assets/gallery
+          mkdir -p site-repo/src/assets/hero site-repo/src/assets/og site-repo/src/assets/gallery site-repo/src/assets/themes
           cp build/landing/home.png site-repo/src/assets/hero/home.png
           cp build/landing/og.png site-repo/src/assets/og/og.png
           cp build/landing/manifest.json site-repo/src/assets/hero/manifest.json
@@ -234,10 +235,12 @@ jobs:
           cp _gallery/manifest.json site-repo/src/assets/gallery/manifest.json
           rm -rf site-repo/src/assets/gallery/screens
           cp -R _gallery/screens site-repo/src/assets/gallery/screens
+          rm -rf site-repo/src/assets/themes
+          cp -R build/landing/themes site-repo/src/assets/themes
 
           cd site-repo
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/assets/hero src/assets/og src/assets/gallery
+          git add src/assets/hero src/assets/og src/assets/gallery src/assets/themes
           git commit -m "chore(landing): refresh assets from ${RELEASE_TAG}"
           git push
