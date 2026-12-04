@@ -74,6 +74,7 @@ CI pins Flutter 3.50.0 (Dart 3.14) and uses the committed lockfile. `flutter ana
 
 - `_gallery/gallery.png` is generated from real widgets by `tool/generate_gallery.dart`; never edit it by hand. Add, remove, or reorder screens in that file.
 - The same generator writes one PNG per screen to `_gallery/screens/<id>.png` plus `_gallery/manifest.json`; the landing page uses those instead of cropping the composite. Keep screen ids stable once the site references them.
+- It also captures the diary and analytics screens in every app theme and brightness: Material, Catppuccin, and Nord in light and dark (`_gallery/themes/<theme>-<mode>/<id>.png`). The manifest lists `themes`, `themeModes`, `defaultVariant`, and a `variants` map per screen. Settings screens stay on Material dark and have no variants. The website gallery switches between these variants when the visitor picks a theme.
 - The manifest groups screens by `category` (`diary`, `analytics`, `settings`) and lists the category labels in display order. Keep the README and website grouped the same way when adding screens.
 - The Gallery workflow reruns the generator on `main` for changes under `lib/`, `tool/generate_gallery.dart`, or pubspec, then commits the images and manifest. Expect a bot commit after such a push and `git pull --ff-only` before continuing.
 - CI renders on Linux, so its images can differ slightly from a local render; the bot commit is the authoritative version.

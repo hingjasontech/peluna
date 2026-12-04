@@ -9,7 +9,7 @@
     "columns": 4,
     "width": 2500,
     "height": 5224,
-    "sha256": "79831b3df2fd43c23558643da67535d7eff25994b3202cd2e5d0067067dec252"
+    "sha256": "f699431f123457a9931e9ecaf8c98d5af352ab7063c2a4821777de2d046e8bca"
   },
   "categories": [
     {
@@ -25,6 +25,25 @@
       "label": "Settings"
     }
   ],
+  "themes": [
+    {
+      "id": "material",
+      "label": "Material"
+    },
+    {
+      "id": "catppuccin",
+      "label": "Catppuccin"
+    },
+    {
+      "id": "nord",
+      "label": "Nord"
+    }
+  ],
+  "themeModes": [
+    "light",
+    "dark"
+  ],
+  "defaultVariant": "material-dark",
   "screens": [
     {
       "id": "home",
@@ -33,7 +52,15 @@
       "file": "screens/home.png",
       "width": 585,
       "height": 1266,
-      "sha256": "41acc9325425808cddfc12446e4acae2a50e33cb87cfaaa2c383ccbcf3b522ff"
+      "sha256": "9fbd55d1331b34ab252e0ea60a911d0b75b766c9886c5944572b704e6546823a",
+      "variants": {
+        "material-light": "themes/material-light/home.png",
+        "material-dark": "themes/material-dark/home.png",
+        "catppuccin-light": "themes/catppuccin-light/home.png",
+        "catppuccin-dark": "themes/catppuccin-dark/home.png",
+        "nord-light": "themes/nord-light/home.png",
+        "nord-dark": "themes/nord-dark/home.png"
+      }
     },
     {
       "id": "home-scores-hidden",
@@ -42,7 +69,15 @@
       "file": "screens/home-scores-hidden.png",
       "width": 585,
       "height": 1266,
-      "sha256": "9a308f9421a8e0c07ea122e6f63498b9c7552ef5bdb7115c0e704cd73a077c97"
+      "sha256": "174e9c093792c2e9c3908d1fa7c26e2f7248cc9b14f2b2c813b9577af3dacfb9",
+      "variants": {
+        "material-light": "themes/material-light/home-scores-hidden.png",
+        "material-dark": "themes/material-dark/home-scores-hidden.png",
+        "catppuccin-light": "themes/catppuccin-light/home-scores-hidden.png",
+        "catppuccin-dark": "themes/catppuccin-dark/home-scores-hidden.png",
+        "nord-light": "themes/nord-light/home-scores-hidden.png",
+        "nord-dark": "themes/nord-dark/home-scores-hidden.png"
+      }
     },
     {
       "id": "diary",
@@ -51,7 +86,15 @@
       "file": "screens/diary.png",
       "width": 585,
       "height": 1266,
-      "sha256": "baae6fa66a5c8ae6a4c6c5ba22d1837ae70f19229fc7fe29ac6e313a7a524cfd"
+      "sha256": "0c3c71a271506f7d44ac35d2adc6e6a0709167d364dccbb624ed8d4c1a6a91d5",
+      "variants": {
+        "material-light": "themes/material-light/diary.png",
+        "material-dark": "themes/material-dark/diary.png",
+        "catppuccin-light": "themes/catppuccin-light/diary.png",
+        "catppuccin-dark": "themes/catppuccin-dark/diary.png",
+        "nord-light": "themes/nord-light/diary.png",
+        "nord-dark": "themes/nord-dark/diary.png"
+      }
     },
     {
       "id": "score-picker",
@@ -60,7 +103,15 @@
       "file": "screens/score-picker.png",
       "width": 585,
       "height": 1266,
-      "sha256": "1b052e4c1f541a1a7094109efe5f24a032a3ce9fbdabbfbe267c1a8cbe584534"
+      "sha256": "b02b8dc790c2d94e60b04d22bd253ff071b0b2851adf23245912e0a736e4dab8",
+      "variants": {
+        "material-light": "themes/material-light/score-picker.png",
+        "material-dark": "themes/material-dark/score-picker.png",
+        "catppuccin-light": "themes/catppuccin-light/score-picker.png",
+        "catppuccin-dark": "themes/catppuccin-dark/score-picker.png",
+        "nord-light": "themes/nord-light/score-picker.png",
+        "nord-dark": "themes/nord-dark/score-picker.png"
+      }
     },
     {
       "id": "weather-picker",
@@ -69,7 +120,15 @@
       "file": "screens/weather-picker.png",
       "width": 585,
       "height": 1266,
-      "sha256": "60d195c1733bd2261e8ccb9ea6437f3d9eacea2a33fe23d407b6f21092cf0098"
+      "sha256": "104a58b4a9a5c412d4d010925b1238f28fbf67d976249aa67070dbab718ca17f",
+      "variants": {
+        "material-light": "themes/material-light/weather-picker.png",
+        "material-dark": "themes/material-dark/weather-picker.png",
+        "catppuccin-light": "themes/catppuccin-light/weather-picker.png",
+        "catppuccin-dark": "themes/catppuccin-dark/weather-picker.png",
+        "nord-light": "themes/nord-light/weather-picker.png",
+        "nord-dark": "themes/nord-dark/weather-picker.png"
+      }
     },
     {
       "id": "tags",
@@ -78,7 +137,15 @@
       "file": "screens/tags.png",
       "width": 585,
       "height": 1266,
-      "sha256": "9d57bd2ebcc1fe5f70c15872c045647c00fd6640df56bf4b12495b29751212f7"
+      "sha256": "109841c60b463efdff7a547b604e4e4a42d4b1be0c2489175618774c59e1b69f",
+      "variants": {
+        "material-light": "themes/material-light/tags.png",
+        "material-dark": "themes/material-dark/tags.png",
+        "catppuccin-light": "themes/catppuccin-light/tags.png",
+        "catppuccin-dark": "themes/catppuccin-dark/tags.png",
+        "nord-light": "themes/nord-light/tags.png",
+        "nord-dark": "themes/nord-dark/tags.png"
+      }
     },
     {
       "id": "analytics",
@@ -87,7 +154,15 @@
       "file": "screens/analytics.png",
       "width": 585,
       "height": 1266,
-      "sha256": "33a9f2247ec87ec6869ba105a96163b2053507147f9055522d86cf77553ac75f"
+      "sha256": "456d096f695fd6d6278da67e3ee1916211648985977358998d9689aa56911988",
+      "variants": {
+        "material-light": "themes/material-light/analytics.png",
+        "material-dark": "themes/material-dark/analytics.png",
+        "catppuccin-light": "themes/catppuccin-light/analytics.png",
+        "catppuccin-dark": "themes/catppuccin-dark/analytics.png",
+        "nord-light": "themes/nord-light/analytics.png",
+        "nord-dark": "themes/nord-dark/analytics.png"
+      }
     },
     {
       "id": "analytics-28-days",
@@ -96,7 +171,15 @@
       "file": "screens/analytics-28-days.png",
       "width": 585,
       "height": 1266,
-      "sha256": "8551f4893451abb456b8e06c4d1cfa413c6dc10cd15009d709bf6b658aee44e7"
+      "sha256": "14f9a00942fa2f96c36d40f455223d6d9d48d39fc1d2ca38fc2ef8c770d7b789",
+      "variants": {
+        "material-light": "themes/material-light/analytics-28-days.png",
+        "material-dark": "themes/material-dark/analytics-28-days.png",
+        "catppuccin-light": "themes/catppuccin-light/analytics-28-days.png",
+        "catppuccin-dark": "themes/catppuccin-dark/analytics-28-days.png",
+        "nord-light": "themes/nord-light/analytics-28-days.png",
+        "nord-dark": "themes/nord-dark/analytics-28-days.png"
+      }
     },
     {
       "id": "analytics-calendar",
@@ -105,7 +188,15 @@
       "file": "screens/analytics-calendar.png",
       "width": 585,
       "height": 1266,
-      "sha256": "b94ef294ef41c899d453e64a411e8c9adb1acdb6fdcbca0c440bf7a4b62625e5"
+      "sha256": "836b378b7014ea856121cb3b0a7762e9d3949260b7cc669ce2436ec032a1261f",
+      "variants": {
+        "material-light": "themes/material-light/analytics-calendar.png",
+        "material-dark": "themes/material-dark/analytics-calendar.png",
+        "catppuccin-light": "themes/catppuccin-light/analytics-calendar.png",
+        "catppuccin-dark": "themes/catppuccin-dark/analytics-calendar.png",
+        "nord-light": "themes/nord-light/analytics-calendar.png",
+        "nord-dark": "themes/nord-dark/analytics-calendar.png"
+      }
     },
     {
       "id": "app-lock",
@@ -114,7 +205,7 @@
       "file": "screens/app-lock.png",
       "width": 585,
       "height": 1266,
-      "sha256": "6bf5c4d8df9c164256a271c3c40ed316d08ef9bfc1c47d9b0222fb2e54445ae7"
+      "sha256": "073f9791a3016d773c128ecb5c238b243bfdb4b6ab0acec3baf63cbd96418d46"
     },
     {
       "id": "settings",
@@ -123,7 +214,7 @@
       "file": "screens/settings.png",
       "width": 585,
       "height": 1266,
-      "sha256": "3e5d0157757bbaa4af3fef18271797ade37bcec42e911efd03508d29d0c8054a"
+      "sha256": "fa1bf9d373f0a148e63fe609438f0d3da8ece083cf50b2c951d96ae0e0ebd3de"
     },
     {
       "id": "week-start",
@@ -132,7 +223,7 @@
       "file": "screens/week-start.png",
       "width": 585,
       "height": 1266,
-      "sha256": "fb0000022ef5252c8930cb7e0dd85f4abddd3660352ab4cc5b36b4e32e138017"
+      "sha256": "a44f4b4a8a3bce0e66cb2f67bda56d84e6f94ab9b1c69b6e211991debc44fd9c"
     },
     {
       "id": "themes",
@@ -141,7 +232,7 @@
       "file": "screens/themes.png",
       "width": 585,
       "height": 1266,
-      "sha256": "b6b14d42fc1229a2a9481ef2a30a7dacd880a9cb69767cb942589be2b00da97b"
+      "sha256": "4bcc40c1b3c75b246f6e1ea127326a921cefd27e4ba7b9713a803cb033f7b6b3"
     },
     {
       "id": "theme-customize",
@@ -150,7 +241,7 @@
       "file": "screens/theme-customize.png",
       "width": 585,
       "height": 1266,
-      "sha256": "104a414a9909a29495e396ffbdc133bf6a0da2b82938328534c35b7fc292f1bf"
+      "sha256": "90dadca841691c95c6378ba31dc9b79664b865a23a18950c2e3b92a3a560dbad"
     },
     {
       "id": "security",
@@ -159,7 +250,7 @@
       "file": "screens/security.png",
       "width": 585,
       "height": 1266,
-      "sha256": "fa9f9a269aa8a8def572a9de78a6d18951fb39c94c531cb63d9cac485bcead56"
+      "sha256": "d3d8259598fdfee9b6dd9655f7a13ede84dc97bc1063f12034126b3a18ed9fbc"
     }
   ]
 }
