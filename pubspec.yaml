@@ -1,7 +1,7 @@
 name: peluna
 description: "Local score-based diary app"
 publish_to: 'none'
-version: 2.2.1+12
+version: 2.2.2+13
 
 environment:
   sdk: ^3.11.0
