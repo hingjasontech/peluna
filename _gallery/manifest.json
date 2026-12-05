@@ -1,15 +1,15 @@
 {
   "viewport": {
     "width": 390,
-    "height": 844,
+    "height": 760,
     "pixelRatio": 1.5
   },
   "grid": {
     "file": "gallery.png",
     "columns": 4,
     "width": 2500,
-    "height": 5224,
-    "sha256": "3ed265ccac82a1ae4bf5af8b3db00079038932887805a62317ae07791182fc4f"
+    "height": 4720,
+    "sha256": "f945391f0dc71829bb9550ab0cd68bf348e02b48f0760c132547a87a8511cf83"
   },
   "categories": [
     {
@@ -51,8 +51,8 @@
       "category": "diary",
       "file": "screens/home.png",
       "width": 585,
-      "height": 1266,
-      "sha256": "23679f18ff7827dff3c05d7525219a7586d731c8206fcd084b6c78bebeaeb060",
+      "height": 1140,
+      "sha256": "8169967410df777123d26e391d58c9c7e173b6bc555b3f083a8f74bc2c620e12",
       "variants": {
         "material-light": "themes/material-light/home.png",
         "material-dark": "themes/material-dark/home.png",
@@ -68,8 +68,8 @@
       "category": "diary",
       "file": "screens/home-scores-hidden.png",
       "width": 585,
-      "height": 1266,
-      "sha256": "ce8d94b2091e46f76a1e4899fb12ea98c11ee07e4458bf19e88e9fc5237f1c99",
+      "height": 1140,
+      "sha256": "c45a6135b496dff91321ef16fd91f0591a6b1b6568c3c57bc90df5d0f9523d85",
       "variants": {
         "material-light": "themes/material-light/home-scores-hidden.png",
         "material-dark": "themes/material-dark/home-scores-hidden.png",
@@ -85,8 +85,8 @@
       "category": "diary",
       "file": "screens/diary.png",
       "width": 585,
-      "height": 1266,
-      "sha256": "c8f89e6e3942b4da870e5e137bd8eb443934385236b2fba751e9b6d31905d2e0",
+      "height": 1140,
+      "sha256": "d9f0456036349cbd3064be185a910bd883fcea5cd0005b38ce5d0aab3560e6ed",
       "variants": {
         "material-light": "themes/material-light/diary.png",
         "material-dark": "themes/material-dark/diary.png",
@@ -102,8 +102,8 @@
       "category": "diary",
       "file": "screens/score-picker.png",
       "width": 585,
-      "height": 1266,
-      "sha256": "a8588d85bd6d32d223c748475d3bdee2d001cc835edc7091efd6d501a61dc5b9",
+      "height": 1140,
+      "sha256": "835ae1d2877a90eb4f3d2e4a44e5dfde257ba73276567263a58dcd26ef26d9cf",
       "variants": {
         "material-light": "themes/material-light/score-picker.png",
         "material-dark": "themes/material-dark/score-picker.png",
@@ -119,8 +119,8 @@
       "category": "diary",
       "file": "screens/weather-picker.png",
       "width": 585,
-      "height": 1266,
-      "sha256": "c30f375fd74b9516261a55004106dad2b9549d02c7e429e65777c5171909c931",
+      "height": 1140,
+      "sha256": "075ce243de24ad77f1cc7695525d72d29966b97ab7e80ff03e6d82cbfb39b262",
       "variants": {
         "material-light": "themes/material-light/weather-picker.png",
         "material-dark": "themes/material-dark/weather-picker.png",
@@ -136,8 +136,8 @@
       "category": "diary",
       "file": "screens/tags.png",
       "width": 585,
-      "height": 1266,
-      "sha256": "9d57bd2ebcc1fe5f70c15872c045647c00fd6640df56bf4b12495b29751212f7",
+      "height": 1140,
+      "sha256": "928722c2e54f35552b8ec239517119d407e96f850cf874cb9afcde6082dc615b",
       "variants": {
         "material-light": "themes/material-light/tags.png",
         "material-dark": "themes/material-dark/tags.png",
@@ -153,8 +153,8 @@
       "category": "analytics",
       "file": "screens/analytics.png",
       "width": 585,
-      "height": 1266,
-      "sha256": "c955573121cb0084ab5446e13e06dfe10344d77f6463ac06a409923066ca616f",
+      "height": 1140,
+      "sha256": "ba8163b308b40daf2111ef90091fec9ebee1831ef7fd00a8ed165f766d0c3e2d",
       "variants": {
         "material-light": "themes/material-light/analytics.png",
         "material-dark": "themes/material-dark/analytics.png",
@@ -170,8 +170,8 @@
       "category": "analytics",
       "file": "screens/analytics-28-days.png",
       "width": 585,
-      "height": 1266,
-      "sha256": "56f15f39697b7d1ec77a25bc1086b8ff13e35001381107a7e8e0e3b492d0a222",
+      "height": 1140,
+      "sha256": "c495a27a8ab81ec60af36f16d1967175ba14bb9ed53cc61f9628f98ac77b686e",
       "variants": {
         "material-light": "themes/material-light/analytics-28-days.png",
         "material-dark": "themes/material-dark/analytics-28-days.png",
@@ -187,8 +187,8 @@
       "category": "analytics",
       "file": "screens/analytics-calendar.png",
       "width": 585,
-      "height": 1266,
-      "sha256": "df3fc5d77e302a13db95aada341373005f7f44041fbe45d1c20104f9b1d1ff8a",
+      "height": 1140,
+      "sha256": "c0e4362b01fe1eba8f9b3609e42f7bc6fe617b6d48f2177da16df063c3c3095c",
       "variants": {
         "material-light": "themes/material-light/analytics-calendar.png",
         "material-dark": "themes/material-dark/analytics-calendar.png",
@@ -204,8 +204,8 @@
       "category": "settings",
       "file": "screens/app-lock.png",
       "width": 585,
-      "height": 1266,
-      "sha256": "6bf5c4d8df9c164256a271c3c40ed316d08ef9bfc1c47d9b0222fb2e54445ae7"
+      "height": 1140,
+      "sha256": "ab81871b440dcf5e3a77869f8b3c32bf70cef31df71e112a16c59d2a9fb6b733"
     },
     {
       "id": "settings",
@@ -213,8 +213,8 @@
       "category": "settings",
       "file": "screens/settings.png",
       "width": 585,
-      "height": 1266,
-      "sha256": "1c8f60d04a4c8c4080daaa63190c2ca7a98b0bcabc7024c8bff0d0de9c6dd413"
+      "height": 1140,
+      "sha256": "0e800b25471802847355cfb59d8bd37c9791ac6d7374e4397e5d085568cd6978"
     },
     {
       "id": "week-start",
@@ -222,8 +222,8 @@
       "category": "settings",
       "file": "screens/week-start.png",
       "width": 585,
-      "height": 1266,
-      "sha256": "72d3a05b326aba42c43d2cc21a51cc6376609f013880d368e42ce4154d6b8202"
+      "height": 1140,
+      "sha256": "77b3e46d96754165e6e626efb7c14971589c493ba3cd324a7ff98052e62e3805"
     },
     {
       "id": "themes",
@@ -231,8 +231,8 @@
       "category": "settings",
       "file": "screens/themes.png",
       "width": 585,
-      "height": 1266,
-      "sha256": "b6b14d42fc1229a2a9481ef2a30a7dacd880a9cb69767cb942589be2b00da97b"
+      "height": 1140,
+      "sha256": "19402915ff02680ea3280a6ea87137564b3eb02255463a6dacd152b91012d161"
     },
     {
       "id": "theme-customize",
@@ -240,8 +240,8 @@
       "category": "settings",
       "file": "screens/theme-customize.png",
       "width": 585,
-      "height": 1266,
-      "sha256": "104a414a9909a29495e396ffbdc133bf6a0da2b82938328534c35b7fc292f1bf"
+      "height": 1140,
+      "sha256": "44df4d6d17ec2c20cc376b931b37dcd4f8e1c6e89f9de9bb751f885bfda9ec24"
     },
     {
       "id": "security",
@@ -249,8 +249,8 @@
       "category": "settings",
       "file": "screens/security.png",
       "width": 585,
-      "height": 1266,
-      "sha256": "fa9f9a269aa8a8def572a9de78a6d18951fb39c94c531cb63d9cac485bcead56"
+      "height": 1140,
+      "sha256": "d7d02e26b9046fe2d40633c786a3e4e2b89c566874dca2a2345761fd1094bac1"
     }
   ]
 }

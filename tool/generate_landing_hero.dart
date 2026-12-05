@@ -21,7 +21,7 @@ import 'package:peluna/providers/theme_providers.dart';
 import 'package:peluna/utils/utils.dart';
 
 /// Logical phone viewport used by the app and the README gallery.
-const Size _screenSize = Size(390, 844);
+const Size _screenSize = Size(390, 760);
 
 /// Rendering at 2x keeps the hero sharp without making the PNG huge.
 const double _pixelRatio = 2;

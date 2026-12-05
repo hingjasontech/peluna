@@ -28,7 +28,7 @@ import 'package:peluna/utils/utils.dart';
 import 'package:peluna/views/pages/settings_page.dart';
 
 /// Logical size of the phone viewport each screenshot is rendered at.
-const Size _screenSize = Size(390, 844);
+const Size _screenSize = Size(390, 760);
 
 /// Rendered at 1.5x so the gallery stays sharp on high-DPI screens.
 const double _pixelRatio = 1.5;
