@@ -56,14 +56,23 @@ class MaterialThemeSpec extends ThemeSpec {
   @override
   ThemeData build(Brightness brightness, Map<String, String> options) {
     final accent = _accent(options['accent']);
+    final colorScheme = ColorScheme.fromSeed(
+      seedColor: accent,
+      brightness: brightness,
+    );
 
     return ThemeData(
       brightness: brightness,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: accent,
-        brightness: brightness,
+      colorScheme: colorScheme,
+      // Keep the app bar the same color as the page, even while scrolling
+      // under it, so the header never shifts between light and dark captures.
+      appBarTheme: AppBarTheme(
+        centerTitle: false,
+        backgroundColor: colorScheme.surface,
+        foregroundColor: colorScheme.onSurface,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
       ),
-      appBarTheme: const AppBarTheme(centerTitle: false),
     );
   }
 

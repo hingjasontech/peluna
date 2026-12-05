@@ -35,6 +35,21 @@ void main() {
         expect(theme.brightness, brightness, reason: spec.id);
         expect(theme.appBarTheme.centerTitle, isFalse, reason: spec.id);
         expect(
+          theme.appBarTheme.backgroundColor,
+          theme.scaffoldBackgroundColor,
+          reason: spec.id,
+        );
+        expect(
+          theme.appBarTheme.surfaceTintColor,
+          Colors.transparent,
+          reason: spec.id,
+        );
+        expect(
+          theme.appBarTheme.scrolledUnderElevation,
+          0,
+          reason: spec.id,
+        );
+        expect(
           theme.colorScheme.primary,
           isNot(theme.colorScheme.surface),
           reason: spec.id,

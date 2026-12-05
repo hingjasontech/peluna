@@ -213,24 +213,15 @@ class _CumulativeChartPainter extends CustomPainter {
 
     final zeroY = yFor(0).clamp(plot.top, plot.bottom);
 
+    // Straight segments keep every vertex on a real data point. A smoothed
+    // spline used to overshoot the last axis tick and get clipped flat at the
+    // top of the canvas.
     final line = Path();
     final firstPoint = pointOffset(0);
     line.moveTo(firstPoint.dx, firstPoint.dy);
-    for (var index = 0; index < points.length - 1; index++) {
-      final previous = pointOffset(math.max(0, index - 1));
-      final start = pointOffset(index);
-      final end = pointOffset(index + 1);
-      final next = pointOffset(math.min(points.length - 1, index + 2));
-      final control1 = start + (end - previous) / 6;
-      final control2 = end - (next - start) / 6;
-      line.cubicTo(
-        control1.dx,
-        control1.dy,
-        control2.dx,
-        control2.dy,
-        end.dx,
-        end.dy,
-      );
+    for (var index = 1; index < points.length; index++) {
+      final point = pointOffset(index);
+      line.lineTo(point.dx, point.dy);
     }
 
     final lastPoint = pointOffset(points.length - 1);

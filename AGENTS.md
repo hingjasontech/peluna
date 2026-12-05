@@ -30,6 +30,7 @@ CI pins Flutter 3.50.0 (Dart 3.14) and uses the committed lockfile. `flutter ana
 - Show snackbars through `AppSnackBar.show` / `AppSnackBar.showWith` in `lib/views/widgets/app_snack_bar.dart`. They share one floating style and duration; do not build `SnackBar` directly.
 - Tags use `TagPill` in both the diary editor and the tags page so the pill radius, padding, and colors stay identical.
 - The analytics page is intentionally animation-free. Keep the net score static instead of counting up.
+- The cumulative chart connects daily points with straight segments. Do not smooth it with cubic curves: they overshoot the top tick and get clipped flat at the canvas edge.
 - Score colors stay semantic green→red in every theme. Do not let a theme's accent color replace them.
 
 ## Themes
@@ -38,7 +39,7 @@ CI pins Flutter 3.50.0 (Dart 3.14) and uses the committed lockfile. `flutter ana
 - A spec exposes preset options only (`ThemeOption.color` / `ThemeOption.choice`) and must fill missing values with defaults in `normalize`. Do not add arbitrary color pickers.
 - Customizations are stored per theme in `ThemeSettings.overrides` (`theme_overrides` as JSON), so switching themes preserves each setup. Every theme screen must keep a reset action.
 - `lib/app.dart` builds the live light/dark themes from the selected spec. `AppTheme.light` / `AppTheme.dark` in `lib/config/theme.dart` remain the Material defaults and are asserted by `test/app_bar_alignment_test.dart`.
-- Catppuccin and Nord share `paletteTheme`; Material keeps stock component themes. Keep `appBarTheme.centerTitle` false for every theme.
+- Catppuccin and Nord share `paletteTheme`; Material keeps stock component themes apart from the flat app bar. Every theme keeps the app bar the same color as the page with no surface tint or scrolled-under elevation, so the header never changes color between gallery captures or while a list scrolls. Keep `appBarTheme.centerTitle` false for every theme.
 
 ## App lock
 
