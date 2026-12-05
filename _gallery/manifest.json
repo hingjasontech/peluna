@@ -9,7 +9,7 @@
     "columns": 4,
     "width": 2500,
     "height": 4720,
-    "sha256": "f945391f0dc71829bb9550ab0cd68bf348e02b48f0760c132547a87a8511cf83"
+    "sha256": "b2e5362035a6be43161a0757575297970dd862dd026cd539bc7c142a5890837c"
   },
   "categories": [
     {
@@ -52,7 +52,7 @@
       "file": "screens/home.png",
       "width": 585,
       "height": 1140,
-      "sha256": "8169967410df777123d26e391d58c9c7e173b6bc555b3f083a8f74bc2c620e12",
+      "sha256": "c121d1181ee704fa514a92f05e99f215a61de75d22f82f96c2c1009c8f7093b4",
       "variants": {
         "material-light": "themes/material-light/home.png",
         "material-dark": "themes/material-dark/home.png",
@@ -69,7 +69,7 @@
       "file": "screens/home-scores-hidden.png",
       "width": 585,
       "height": 1140,
-      "sha256": "c45a6135b496dff91321ef16fd91f0591a6b1b6568c3c57bc90df5d0f9523d85",
+      "sha256": "51b20bc5457fe3627046f2a3281ad0f695126d4dbfdb289aaa0bc4e4b1106e3f",
       "variants": {
         "material-light": "themes/material-light/home-scores-hidden.png",
         "material-dark": "themes/material-dark/home-scores-hidden.png",
@@ -86,7 +86,7 @@
       "file": "screens/diary.png",
       "width": 585,
       "height": 1140,
-      "sha256": "d9f0456036349cbd3064be185a910bd883fcea5cd0005b38ce5d0aab3560e6ed",
+      "sha256": "2060759a90c40ba2f62fd16a6bf407d32e88a9d9486af8b94c712b38917fe633",
       "variants": {
         "material-light": "themes/material-light/diary.png",
         "material-dark": "themes/material-dark/diary.png",
@@ -103,7 +103,7 @@
       "file": "screens/score-picker.png",
       "width": 585,
       "height": 1140,
-      "sha256": "835ae1d2877a90eb4f3d2e4a44e5dfde257ba73276567263a58dcd26ef26d9cf",
+      "sha256": "3ed4c9048ffaf7a14dff4b5e9096b97c4eb914ebf5f12e81da68f6ea37c09174",
       "variants": {
         "material-light": "themes/material-light/score-picker.png",
         "material-dark": "themes/material-dark/score-picker.png",
@@ -120,7 +120,7 @@
       "file": "screens/weather-picker.png",
       "width": 585,
       "height": 1140,
-      "sha256": "075ce243de24ad77f1cc7695525d72d29966b97ab7e80ff03e6d82cbfb39b262",
+      "sha256": "485e02be845eb2db49d515f9e446f3ff6eb55abcca1e3f1ccb6f0fc7d37a3596",
       "variants": {
         "material-light": "themes/material-light/weather-picker.png",
         "material-dark": "themes/material-dark/weather-picker.png",
@@ -137,7 +137,7 @@
       "file": "screens/tags.png",
       "width": 585,
       "height": 1140,
-      "sha256": "928722c2e54f35552b8ec239517119d407e96f850cf874cb9afcde6082dc615b",
+      "sha256": "b3a224037f5dba476e8fc615fcf97d07e377852d98623da0d34ff5bc094b3b3f",
       "variants": {
         "material-light": "themes/material-light/tags.png",
         "material-dark": "themes/material-dark/tags.png",
@@ -154,7 +154,7 @@
       "file": "screens/analytics.png",
       "width": 585,
       "height": 1140,
-      "sha256": "ba8163b308b40daf2111ef90091fec9ebee1831ef7fd00a8ed165f766d0c3e2d",
+      "sha256": "9b5a0aa4f00ac362367acfc96fd988ac9cede9400258dfb4f56d16814577cb8b",
       "variants": {
         "material-light": "themes/material-light/analytics.png",
         "material-dark": "themes/material-dark/analytics.png",
@@ -171,7 +171,7 @@
       "file": "screens/analytics-28-days.png",
       "width": 585,
       "height": 1140,
-      "sha256": "c495a27a8ab81ec60af36f16d1967175ba14bb9ed53cc61f9628f98ac77b686e",
+      "sha256": "cc9bbae783baf7ade58fc03201b126ca392fc6702c4144b7f515facd9e6ce70e",
       "variants": {
         "material-light": "themes/material-light/analytics-28-days.png",
         "material-dark": "themes/material-dark/analytics-28-days.png",
@@ -188,7 +188,7 @@
       "file": "screens/analytics-calendar.png",
       "width": 585,
       "height": 1140,
-      "sha256": "c0e4362b01fe1eba8f9b3609e42f7bc6fe617b6d48f2177da16df063c3c3095c",
+      "sha256": "16472f161aa18c2887e563bca32dc9eceea40b2dc01fd794deae1c42885b73fe",
       "variants": {
         "material-light": "themes/material-light/analytics-calendar.png",
         "material-dark": "themes/material-dark/analytics-calendar.png",
@@ -205,7 +205,7 @@
       "file": "screens/app-lock.png",
       "width": 585,
       "height": 1140,
-      "sha256": "ab81871b440dcf5e3a77869f8b3c32bf70cef31df71e112a16c59d2a9fb6b733"
+      "sha256": "a794c58d06f324cc25f4c61327a4a7a2f93befb125b19c806f37c7a7eafa7442"
     },
     {
       "id": "settings",
@@ -214,7 +214,7 @@
       "file": "screens/settings.png",
       "width": 585,
       "height": 1140,
-      "sha256": "0e800b25471802847355cfb59d8bd37c9791ac6d7374e4397e5d085568cd6978"
+      "sha256": "b4baec12eb7402bb936a6f5ab0e3a0697cf139bc904648af3d96e5fef86c3c42"
     },
     {
       "id": "week-start",
@@ -223,7 +223,7 @@
       "file": "screens/week-start.png",
       "width": 585,
       "height": 1140,
-      "sha256": "77b3e46d96754165e6e626efb7c14971589c493ba3cd324a7ff98052e62e3805"
+      "sha256": "3d205967449bb9db25fa76cd9efb5d9e17a49f64e6b9a230cc636c7604447964"
     },
     {
       "id": "themes",
@@ -232,7 +232,7 @@
       "file": "screens/themes.png",
       "width": 585,
       "height": 1140,
-      "sha256": "19402915ff02680ea3280a6ea87137564b3eb02255463a6dacd152b91012d161"
+      "sha256": "c575c042608b4a1be65c20989bd4737edcfa9e7744c4f28cbedf35c2ee745667"
     },
     {
       "id": "theme-customize",
@@ -241,7 +241,7 @@
       "file": "screens/theme-customize.png",
       "width": 585,
       "height": 1140,
-      "sha256": "44df4d6d17ec2c20cc376b931b37dcd4f8e1c6e89f9de9bb751f885bfda9ec24"
+      "sha256": "dd3403205e7e06defe625bd7bdccc2f1ffc8cd8eecbd9616ad16bc914481571d"
     },
     {
       "id": "security",
@@ -250,7 +250,7 @@
       "file": "screens/security.png",
       "width": 585,
       "height": 1140,
-      "sha256": "d7d02e26b9046fe2d40633c786a3e4e2b89c566874dca2a2345761fd1094bac1"
+      "sha256": "2930c44bfefa1b0498bf73965ee6ba57fb5e0fc50389808cc0f6f6238281a786"
     }
   ]
 }
