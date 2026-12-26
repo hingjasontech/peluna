@@ -78,28 +78,50 @@ final selectedDiaryProvider = Provider<Diary?>((ref) {
   return ref.watch(diaryRepositoryProvider).getByDate(date);
 });
 
+/// A distinct tag paired with how many saved diaries use it.
+typedef TagUsage = ({String tag, int count});
+
+/// Every distinct tag used by any saved diary along with its usage count,
+/// sorted by most used first (alphabetical tie-breaker).
+final tagCountsProvider = Provider<List<TagUsage>>((ref) {
+  ref.watch(diaryRevisionProvider);
+
+  final spellings = <String, String>{};
+  final counts = <String, int>{};
+  for (final diary in ref.watch(diaryRepositoryProvider).getAll()) {
+    final seenInDiary = <String>{};
+    for (final tag in diary.tags ?? const <String>[]) {
+      final trimmed = tag.trim();
+      if (trimmed.isEmpty) continue;
+      final key = trimmed.toLowerCase();
+      spellings.putIfAbsent(key, () => trimmed);
+      if (seenInDiary.add(key)) {
+        counts[key] = (counts[key] ?? 0) + 1;
+      }
+    }
+  }
+
+  final entries =
+      [
+        for (final entry in spellings.entries)
+          (tag: entry.value, count: counts[entry.key] ?? 0),
+      ]..sort((a, b) {
+        final byCount = b.count.compareTo(a.count);
+        if (byCount != 0) return byCount;
+        return a.tag.toLowerCase().compareTo(b.tag.toLowerCase());
+      });
+  return List<TagUsage>.unmodifiable(entries);
+});
+
 /// Every distinct tag used by any saved diary, sorted for display.
 ///
 /// Watches [diaryRevisionProvider] so the list refreshes as soon as an entry is
 /// saved, deleted or imported. This is what lets the tag editor suggest tags
 /// from the entire app, not just the entry currently being edited.
 final allTagsProvider = Provider<List<String>>((ref) {
-  ref.watch(diaryRevisionProvider);
-
-  // Keyed by lowercase so "Work" and "work" are one suggestion; the first
-  // spelling encountered is the one shown.
-  final tags = <String, String>{};
-  for (final diary in ref.watch(diaryRepositoryProvider).getAll()) {
-    for (final tag in diary.tags ?? const <String>[]) {
-      final trimmed = tag.trim();
-      if (trimmed.isEmpty) continue;
-      tags.putIfAbsent(trimmed.toLowerCase(), () => trimmed);
-    }
-  }
-
-  final sorted = tags.values.toList()
+  final sorted = [for (final item in ref.watch(tagCountsProvider)) item.tag]
     ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
-  return List.unmodifiable(sorted);
+  return List<String>.unmodifiable(sorted);
 });
 
 /// Editable state for the diary of a specific day.

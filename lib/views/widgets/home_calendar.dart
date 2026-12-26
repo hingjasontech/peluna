@@ -105,6 +105,10 @@ class HomeCalendar extends StatelessWidget {
             onDaySelected: onDaySelected,
             onPageChanged: onFocusedDayChanged,
             eventLoader: (day) {
+              if (viewMode == CalendarViewMode.month &&
+                  day.month != focusedDay.month) {
+                return const [];
+              }
               final diary = diaries.getByDate(day);
               if (diary == null) return const [];
               final hasVisibleScore =
@@ -128,7 +132,7 @@ class HomeCalendar extends StatelessWidget {
               ),
             ),
             calendarStyle: CalendarStyle(
-              outsideDaysVisible: true,
+              outsideDaysVisible: false,
               isTodayHighlighted: true,
               markersMaxCount: 1,
               todayDecoration: BoxDecoration(
@@ -172,6 +176,11 @@ class HomeCalendar extends StatelessWidget {
                 );
               },
               prioritizedBuilder: (context, day, focused) {
+                final isOutside =
+                    viewMode == CalendarViewMode.month &&
+                    day.month != focused.month;
+                if (isOutside) return const SizedBox.shrink();
+
                 if (!showScore) return null;
 
                 final diary = diaries.getByDate(day);
@@ -184,18 +193,11 @@ class HomeCalendar extends StatelessWidget {
 
                 final isSelected = isSameDay(selectedDate, day);
                 final isToday = isSameDay(now, day);
-                final isOutside =
-                    viewMode == CalendarViewMode.month &&
-                    day.month != focused.month;
 
-                Widget scoreCircle = ScoreCircleWidget(
+                final Widget scoreCircle = ScoreCircleWidget(
                   index: scoreIndex,
                   size: 32,
                 );
-
-                if (isOutside) {
-                  scoreCircle = Opacity(opacity: 0.35, child: scoreCircle);
-                }
 
                 final scoreName = Score.labels[scoreIndex];
                 final scoreLabel = Score.format(Score.values[scoreIndex]);

@@ -235,20 +235,37 @@ void main() {
         // Default date format is YYYY-MM-DD.
         expect(find.text('2026-05-03'), findsOneWidget);
 
-        // Quick 1-tap search by #tag pill directly on the search screen.
-        await tester.tap(find.widgetWithText(FilterChip, '#coffee'));
+        // Open dedicated searchable # Tags picker next to Filters.
+        await tester.tap(find.widgetWithText(ActionChip, 'Tags'));
         await tester.pumpAndSettle();
+
+        // Filter tags live inside the sheet and verify usage count badge.
+        final tagSearchField = find.widgetWithText(TextField, 'Search tags...');
+        expect(tagSearchField, findsOneWidget);
+        await tester.enterText(tagSearchField, 'cof');
+        await tester.pumpAndSettle();
+        expect(
+          find.widgetWithText(CheckboxListTile, '#coffee'),
+          findsOneWidget,
+        );
+        expect(find.widgetWithText(CheckboxListTile, '#coding'), findsNothing);
+
+        await tester.tap(find.widgetWithText(CheckboxListTile, '#coffee'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Show 2 results'));
+        await tester.pumpAndSettle();
+
         expect(find.text('2 matches'), findsOneWidget);
         expect(find.text('2026-05-05'), findsOneWidget);
         expect(find.text('2026-05-01'), findsOneWidget);
 
-        // Untoggle #coffee tag pill.
-        await tester.tap(find.widgetWithText(FilterChip, '#coffee'));
+        // Clear active tag chip.
+        await tester.tap(find.text('Clear all'));
         await tester.pumpAndSettle();
         expect(find.text('4 diaries'), findsOneWidget);
 
         // Search by keyword.
-        await tester.enterText(find.byType(TextField), 'debugging');
+        await tester.enterText(find.byType(TextField).first, 'debugging');
         await tester.pumpAndSettle();
         expect(find.text('1 match'), findsOneWidget);
         expect(find.text('2026-05-03'), findsOneWidget);

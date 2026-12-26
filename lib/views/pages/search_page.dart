@@ -15,8 +15,8 @@ import 'package:peluna/utils/utils.dart';
 import 'package:peluna/views/widgets/score_circle_widget.dart';
 import 'package:peluna/views/widgets/tag_pill.dart';
 
-/// All-in-one diary search screen with keyword matching, quick tag filtering,
-/// filter bottom sheet, and sorting.
+/// All-in-one diary search screen with keyword matching, a dedicated searchable
+/// `# Tags` picker (sorted by usage count), a filter sheet, and sorting.
 class SearchPage extends ConsumerStatefulWidget {
   const SearchPage({super.key});
 
@@ -50,6 +50,17 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     context.pushNamed('diary');
   }
 
+  Future<void> _openTagPicker() async {
+    _focusNode.unfocus();
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => const _TagPickerSheet(),
+    );
+  }
+
   Future<void> _openFilterSheet() async {
     _focusNode.unfocus();
     await showModalBottomSheet<void>(
@@ -57,7 +68,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      builder: (_) => const _SearchFilterSheet(),
+      builder: (_) => _SearchFilterSheet(onOpenTags: _openTagPicker),
     );
   }
 
@@ -65,15 +76,14 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   Widget build(BuildContext context) {
     final query = ref.watch(diarySearchQueryProvider);
     final results = ref.watch(diarySearchResultsProvider);
-    final allTags = ref.watch(allTagsProvider);
     final dateFormat = ref.watch(dateFormatProvider);
     final hasAnyDiaries = !ref.watch(diaryRepositoryProvider).isEmpty;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
 
-    final hasNonTagFilters =
-        query.scope != DiarySearchScope.all ||
-        query.hasScoreFilter ||
-        query.weathers.isNotEmpty ||
-        query.hasDateRange;
+    final countLabel = query.isEmpty
+        ? '${results.length} ${results.length == 1 ? 'diary' : 'diaries'}'
+        : '${results.length} ${results.length == 1 ? 'match' : 'matches'}';
 
     return Scaffold(
       appBar: AppBar(
@@ -108,22 +118,25 @@ class _SearchPageState extends ConsumerState<SearchPage> {
             children: [
               _ControlsBar(
                 query: query,
-                resultCount: results.length,
+                onOpenTags: _openTagPicker,
                 onOpenFilters: _openFilterSheet,
                 onSortSelected: ref
                     .read(diarySearchQueryProvider.notifier)
                     .setSort,
               ),
-              if (allTags.isNotEmpty)
-                _QuickTagsBar(
-                  allTags: allTags,
-                  selectedTags: query.tags,
-                  onToggleTag: ref
-                      .read(diarySearchQueryProvider.notifier)
-                      .toggleTag,
-                ),
-              if (hasNonTagFilters)
+              if (query.hasActiveFilters)
                 _ActiveFilterStrip(query: query, dateFormat: dateFormat),
+              if (hasAnyDiaries)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+                  child: Text(
+                    countLabel,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
               Expanded(
                 child: !hasAnyDiaries
                     ? _EmptySearchState(
@@ -146,7 +159,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                         onAction: _resetAll,
                       )
                     : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
                         itemCount: results.length,
                         separatorBuilder: (_, _) => const SizedBox(height: 10),
                         itemBuilder: (context, index) => _SearchResultCard(
@@ -167,66 +180,80 @@ class _SearchPageState extends ConsumerState<SearchPage> {
 class _ControlsBar extends StatelessWidget {
   const _ControlsBar({
     required this.query,
-    required this.resultCount,
+    required this.onOpenTags,
     required this.onOpenFilters,
     required this.onSortSelected,
   });
 
   final DiarySearchQuery query;
-  final int resultCount;
+  final VoidCallback onOpenTags;
   final VoidCallback onOpenFilters;
   final ValueChanged<DiarySearchSort> onSortSelected;
+
+  int get _nonTagFilterCount {
+    var count = 0;
+    if (query.scope != DiarySearchScope.all) count++;
+    if (query.hasScoreFilter) count++;
+    if (query.weathers.isNotEmpty) count++;
+    if (query.hasDateRange) count++;
+    return count;
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final countLabel = query.isEmpty
-        ? '$resultCount ${resultCount == 1 ? 'diary' : 'diaries'}'
-        : '$resultCount ${resultCount == 1 ? 'match' : 'matches'}';
+    final tagCount = query.tags.length;
+    final otherFilterCount = _nonTagFilterCount;
 
-    return Padding(
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
       child: Row(
+        spacing: 8,
         children: [
-          Expanded(
-            child: Text(
-              countLabel,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
+          ActionChip(
+            visualDensity: VisualDensity.compact,
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            avatar: Icon(
+              Icons.tag,
+              size: 16,
+              color: tagCount > 0
+                  ? colorScheme.onPrimaryContainer
+                  : colorScheme.onSurfaceVariant,
+            ),
+            backgroundColor: tagCount > 0 ? colorScheme.primaryContainer : null,
+            label: Text(
+              tagCount > 0 ? 'Tags ($tagCount)' : 'Tags',
+              style: TextStyle(
+                color: tagCount > 0 ? colorScheme.onPrimaryContainer : null,
               ),
             ),
+            onPressed: onOpenTags,
           ),
-          const SizedBox(width: 8),
           ActionChip(
             visualDensity: VisualDensity.compact,
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             avatar: Icon(
               Icons.tune,
               size: 16,
-              color: query.hasActiveFilters
+              color: otherFilterCount > 0
                   ? colorScheme.onPrimaryContainer
                   : colorScheme.onSurfaceVariant,
             ),
-            backgroundColor: query.hasActiveFilters
+            backgroundColor: otherFilterCount > 0
                 ? colorScheme.primaryContainer
                 : null,
             label: Text(
-              query.activeFilterCount > 0
-                  ? 'Filters (${query.activeFilterCount})'
-                  : 'Filters',
+              otherFilterCount > 0 ? 'Filters ($otherFilterCount)' : 'Filters',
               style: TextStyle(
-                color: query.hasActiveFilters
+                color: otherFilterCount > 0
                     ? colorScheme.onPrimaryContainer
                     : null,
               ),
             ),
             onPressed: onOpenFilters,
           ),
-          const SizedBox(width: 6),
           PopupMenuButton<DiarySearchSort>(
             tooltip: 'Sort results',
             position: PopupMenuPosition.under,
@@ -290,46 +317,6 @@ class _ControlsBar extends StatelessWidget {
   };
 }
 
-/// Horizontal row of clickable `#tag` chips directly on the Search screen so
-/// filtering by tags is always one tap away.
-class _QuickTagsBar extends StatelessWidget {
-  const _QuickTagsBar({
-    required this.allTags,
-    required this.selectedTags,
-    required this.onToggleTag,
-  });
-
-  final List<String> allTags;
-  final Set<String> selectedTags;
-  final ValueChanged<String> onToggleTag;
-
-  bool _isSelected(String tag) {
-    final lower = tag.toLowerCase();
-    return selectedTags.any((item) => item.toLowerCase() == lower);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-      child: Row(
-        spacing: 8,
-        children: [
-          for (final tag in allTags)
-            FilterChip(
-              visualDensity: VisualDensity.compact,
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              label: Text('#$tag'),
-              selected: _isSelected(tag),
-              onSelected: (_) => onToggleTag(tag),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
 class _ActiveFilterStrip extends ConsumerWidget {
   const _ActiveFilterStrip({required this.query, required this.dateFormat});
 
@@ -342,10 +329,16 @@ class _ActiveFilterStrip extends ConsumerWidget {
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Row(
         spacing: 8,
         children: [
+          for (final tag in query.tags)
+            InputChip(
+              visualDensity: VisualDensity.compact,
+              label: Text('#$tag'),
+              onDeleted: () => notifier.toggleTag(tag),
+            ),
           if (query.scope != DiarySearchScope.all)
             InputChip(
               visualDensity: VisualDensity.compact,
@@ -388,7 +381,7 @@ class _ActiveFilterStrip extends ConsumerWidget {
             ),
           TextButton(
             onPressed: notifier.clearFilters,
-            child: const Text('Clear filters'),
+            child: const Text('Clear all'),
           ),
         ],
       ),
@@ -396,8 +389,284 @@ class _ActiveFilterStrip extends ConsumerWidget {
   }
 }
 
+enum _TagSortOrder { mostUsed, alphabetical }
+
+/// Dedicated searchable tag picker built for large tag collections.
+class _TagPickerSheet extends ConsumerStatefulWidget {
+  const _TagPickerSheet();
+
+  @override
+  ConsumerState<_TagPickerSheet> createState() => _TagPickerSheetState();
+}
+
+class _TagPickerSheetState extends ConsumerState<_TagPickerSheet> {
+  final TextEditingController _filterController = TextEditingController();
+  String _filter = '';
+  _TagSortOrder _sortOrder = _TagSortOrder.mostUsed;
+
+  @override
+  void dispose() {
+    _filterController.dispose();
+    super.dispose();
+  }
+
+  List<TagUsage> _visibleTags(List<TagUsage> all) {
+    final query = _filter.trim().toLowerCase();
+    final cleaned = query.startsWith('#') ? query.substring(1) : query;
+
+    List<TagUsage> list;
+    if (cleaned.isEmpty) {
+      list = List<TagUsage>.from(all);
+      if (_sortOrder == _TagSortOrder.alphabetical) {
+        list.sort((a, b) => a.tag.toLowerCase().compareTo(b.tag.toLowerCase()));
+      }
+      return list;
+    }
+
+    final prefixMatches = <TagUsage>[];
+    final otherMatches = <TagUsage>[];
+    for (final item in all) {
+      final lower = item.tag.toLowerCase();
+      if (lower.startsWith(cleaned)) {
+        prefixMatches.add(item);
+      } else if (lower.contains(cleaned)) {
+        otherMatches.add(item);
+      }
+    }
+
+    if (_sortOrder == _TagSortOrder.alphabetical) {
+      prefixMatches.sort(
+        (a, b) => a.tag.toLowerCase().compareTo(b.tag.toLowerCase()),
+      );
+      otherMatches.sort(
+        (a, b) => a.tag.toLowerCase().compareTo(b.tag.toLowerCase()),
+      );
+    }
+
+    return [...prefixMatches, ...otherMatches];
+  }
+
+  bool _isSelected(Set<String> selectedTags, String tag) {
+    final lower = tag.toLowerCase();
+    return selectedTags.any((item) => item.toLowerCase() == lower);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final query = ref.watch(diarySearchQueryProvider);
+    final results = ref.watch(diarySearchResultsProvider);
+    final tagCounts = ref.watch(tagCountsProvider);
+    final notifier = ref.read(diarySearchQueryProvider.notifier);
+    final visible = _visibleTags(tagCounts);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return DraggableScrollableSheet(
+      initialChildSize: 0.82,
+      minChildSize: 0.45,
+      maxChildSize: 0.94,
+      expand: false,
+      builder: (context, scrollController) {
+        return Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 12, 8),
+              child: Row(
+                children: [
+                  Text(
+                    'Tags',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  if (tagCounts.isNotEmpty)
+                    Text(
+                      '${tagCounts.length}',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  const Spacer(),
+                  if (query.tags.isNotEmpty)
+                    TextButton(
+                      onPressed: () {
+                        for (final tag in List<String>.from(query.tags)) {
+                          notifier.toggleTag(tag);
+                        }
+                      },
+                      child: const Text('Clear'),
+                    ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _filterController,
+                      onChanged: (value) => setState(() => _filter = value),
+                      textInputAction: TextInputAction.search,
+                      decoration: InputDecoration(
+                        hintText: 'Search tags...',
+                        prefixIcon: const Icon(Icons.tag, size: 20),
+                        isDense: true,
+                        filled: true,
+                        fillColor: colorScheme.surfaceContainerHighest,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide.none,
+                        ),
+                        suffixIcon: _filter.isNotEmpty
+                            ? IconButton(
+                                tooltip: 'Clear tag search',
+                                icon: const Icon(Icons.close, size: 18),
+                                onPressed: () {
+                                  _filterController.clear();
+                                  setState(() => _filter = '');
+                                },
+                              )
+                            : null,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  ActionChip(
+                    visualDensity: VisualDensity.compact,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    avatar: Icon(
+                      _sortOrder == _TagSortOrder.mostUsed
+                          ? Icons.trending_up
+                          : Icons.sort_by_alpha,
+                      size: 16,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                    label: Text(
+                      _sortOrder == _TagSortOrder.mostUsed ? 'Popular' : 'A–Z',
+                    ),
+                    onPressed: () => setState(() {
+                      _sortOrder = _sortOrder == _TagSortOrder.mostUsed
+                          ? _TagSortOrder.alphabetical
+                          : _TagSortOrder.mostUsed;
+                    }),
+                  ),
+                ],
+              ),
+            ),
+            if (query.tags.isNotEmpty)
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                child: Row(
+                  spacing: 6,
+                  children: [
+                    for (final tag in query.tags)
+                      InputChip(
+                        visualDensity: VisualDensity.compact,
+                        label: Text('#$tag'),
+                        onDeleted: () => notifier.toggleTag(tag),
+                      ),
+                  ],
+                ),
+              ),
+            const Divider(height: 1),
+            Expanded(
+              child: tagCounts.isEmpty
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          'No tags saved in any diary yet.',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    )
+                  : visible.isEmpty
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          'No tags match "$_filter".',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    )
+                  : ListView.builder(
+                      controller: scrollController,
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      itemCount: visible.length,
+                      itemBuilder: (context, index) {
+                        final item = visible[index];
+                        final selected = _isSelected(query.tags, item.tag);
+                        return CheckboxListTile(
+                          value: selected,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          dense: true,
+                          title: Text(
+                            '#${item.tag}',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: selected
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                            ),
+                          ),
+                          secondary: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: selected
+                                  ? colorScheme.primaryContainer
+                                  : colorScheme.surfaceContainerHighest,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              '${item.count}',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: selected
+                                    ? colorScheme.onPrimaryContainer
+                                    : colorScheme.onSurfaceVariant,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          onChanged: (_) => notifier.toggleTag(item.tag),
+                        );
+                      },
+                    ),
+            ),
+            const Divider(height: 1),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(
+                    'Show ${results.length} '
+                    '${results.length == 1 ? 'result' : 'results'}',
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
 class _SearchFilterSheet extends ConsumerWidget {
-  const _SearchFilterSheet();
+  const _SearchFilterSheet({required this.onOpenTags});
+
+  final Future<void> Function() onOpenTags;
 
   Future<void> _pickDateRange(BuildContext context, WidgetRef ref) async {
     final today = dateOnly(ref.read(nowProvider)());
@@ -427,7 +696,6 @@ class _SearchFilterSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final query = ref.watch(diarySearchQueryProvider);
     final results = ref.watch(diarySearchResultsProvider);
-    final allTags = ref.watch(allTagsProvider);
     final dateFormat = ref.watch(dateFormatProvider);
     final notifier = ref.read(diarySearchQueryProvider.notifier);
     final today = dateOnly(ref.watch(nowProvider)());
@@ -580,28 +848,33 @@ class _SearchFilterSheet extends ConsumerWidget {
                   const SizedBox(height: 20),
                   const _FilterSectionTitle('Tags'),
                   const SizedBox(height: 8),
-                  if (allTags.isEmpty)
-                    Text(
-                      'No tags saved in any diary yet.',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
+                  Card.filled(
+                    margin: EdgeInsets.zero,
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      leading: const Icon(Icons.tag),
+                      title: Text(
+                        query.tags.isEmpty
+                            ? 'Choose tags'
+                            : query.tags.map((t) => '#$t').join(', '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    )
-                  else
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final tag in allTags)
-                          FilterChip(
-                            label: Text('#$tag'),
-                            selected: query.tags.any(
-                              (t) => t.toLowerCase() == tag.toLowerCase(),
-                            ),
-                            onSelected: (_) => notifier.toggleTag(tag),
-                          ),
-                      ],
+                      subtitle: Text(
+                        query.tags.isEmpty
+                            ? 'Search & select from all saved tags'
+                            : '${query.tags.length} selected',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        onOpenTags();
+                      },
                     ),
+                  ),
                 ],
               ),
             ),

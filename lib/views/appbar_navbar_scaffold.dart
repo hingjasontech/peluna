@@ -46,7 +46,9 @@ class AppbarNavbarScaffold extends ConsumerWidget {
     );
 
     return Scaffold(
-      appBar: AppBarWidget(
+      appBar: AppBar(
+        centerTitle: false,
+        titleSpacing: 12,
         title: _HomeDateTitle(
           label: _homeHeaderLabel(
             viewMode: viewMode,
@@ -65,6 +67,7 @@ class AppbarNavbarScaffold extends ConsumerWidget {
         actions: [
           if (!isOnToday)
             IconButton(
+              visualDensity: VisualDensity.compact,
               icon: const Icon(Icons.today_outlined),
               tooltip: 'Jump to today',
               onPressed: () {
@@ -73,6 +76,7 @@ class AppbarNavbarScaffold extends ConsumerWidget {
               },
             ),
           IconButton(
+            visualDensity: VisualDensity.compact,
             icon: const Icon(Icons.search),
             tooltip: 'Search diaries',
             onPressed: () => context.pushNamed('search'),
@@ -99,23 +103,32 @@ class _HomeDateTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
 
     return InkWell(
       borderRadius: BorderRadius.circular(10),
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Flexible(
-              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
             const SizedBox(width: 2),
             Icon(
               isYearView ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-              size: 22,
+              size: 20,
               color: colorScheme.onSurfaceVariant,
             ),
           ],

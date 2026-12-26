@@ -85,6 +85,11 @@ void main() {
     'Home AppBar shows live date instead of Peluna, taps to Year view, and drag handle toggles Month/Week',
     (tester) async {
       await tester.runAsync(() async {
+        // Entry in previous month (Oct 31) should NOT appear while viewing Nov.
+        await hive.put(
+          DateTime(2026, 10, 31),
+          Diary(DateTime(2026, 10, 31), 'Halloween', -2, 'Cold', ['oct']),
+        );
         await hive.put(
           pinnedNow,
           Diary(pinnedNow, 'Great Tuesday', 2, 'Balanced', ['daily']),
@@ -105,6 +110,8 @@ void main() {
       // AppBar shows live Month title instead of 'Peluna'.
       expect(find.text('Peluna'), findsNothing);
       expect(find.text('November 2026'), findsOneWidget);
+      // Outside-month score (-2 from Oct 31) must be hidden.
+      expect(find.text('-2'), findsNothing);
       expect(
         tester
             .widget<TableCalendar<Diary>>(find.byType(TableCalendar<Diary>))
@@ -112,8 +119,12 @@ void main() {
         CalendarFormat.month,
       );
 
-      // Tapping the drag handle collapses Month -> Week.
-      await tester.tap(find.byKey(calendarDragHandleKey));
+      // Swiping UP in the blank space below the calendar collapses Month -> Week.
+      await tester.fling(
+        find.byKey(homeCalendarSwipeAreaKey),
+        const Offset(0, -140),
+        600,
+      );
       await tester.pumpAndSettle();
       expect(
         tester
@@ -123,7 +134,29 @@ void main() {
       );
       expect(find.text('Nov 16 – 22'), findsOneWidget);
 
-      // Tapping the drag handle expands Week -> Month.
+      // Swiping DOWN in the blank space expands Week -> Month.
+      await tester.fling(
+        find.byKey(homeCalendarSwipeAreaKey),
+        const Offset(0, 140),
+        600,
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<TableCalendar<Diary>>(find.byType(TableCalendar<Diary>))
+            .calendarFormat,
+        CalendarFormat.month,
+      );
+
+      // Tapping the drag handle still toggles Month <-> Week as well.
+      await tester.tap(find.byKey(calendarDragHandleKey));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<TableCalendar<Diary>>(find.byType(TableCalendar<Diary>))
+            .calendarFormat,
+        CalendarFormat.week,
+      );
       await tester.tap(find.byKey(calendarDragHandleKey));
       await tester.pumpAndSettle();
       expect(
