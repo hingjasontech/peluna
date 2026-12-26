@@ -12,6 +12,7 @@ import 'package:peluna/providers/search_providers.dart';
 import 'package:peluna/providers/settings_providers.dart';
 import 'package:peluna/search/diary_search.dart';
 import 'package:peluna/utils/utils.dart';
+import 'package:peluna/views/widgets/peluna_date_range_picker.dart';
 import 'package:peluna/views/widgets/score_circle_widget.dart';
 import 'package:peluna/views/widgets/tag_pill.dart';
 
@@ -68,7 +69,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      builder: (_) => _SearchFilterSheet(onOpenTags: _openTagPicker),
+      builder: (_) => const _SearchFilterSheet(),
     );
   }
 
@@ -190,21 +191,12 @@ class _ControlsBar extends StatelessWidget {
   final VoidCallback onOpenFilters;
   final ValueChanged<DiarySearchSort> onSortSelected;
 
-  int get _nonTagFilterCount {
-    var count = 0;
-    if (query.scope != DiarySearchScope.all) count++;
-    if (query.hasScoreFilter) count++;
-    if (query.weathers.isNotEmpty) count++;
-    if (query.hasDateRange) count++;
-    return count;
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final tagCount = query.tags.length;
-    final otherFilterCount = _nonTagFilterCount;
+    final otherFilterCount = query.nonTagFilterCount;
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -664,20 +656,21 @@ class _TagPickerSheetState extends ConsumerState<_TagPickerSheet> {
 }
 
 class _SearchFilterSheet extends ConsumerWidget {
-  const _SearchFilterSheet({required this.onOpenTags});
-
-  final Future<void> Function() onOpenTags;
+  const _SearchFilterSheet();
 
   Future<void> _pickDateRange(BuildContext context, WidgetRef ref) async {
     final today = dateOnly(ref.read(nowProvider)());
+    final weekStart = ref.read(weekStartProvider);
     final query = ref.read(diarySearchQueryProvider);
     final initialStart = query.startDate ?? addDays(today, -29);
     final initialEnd = query.endDate ?? today;
 
-    final picked = await showDateRangePicker(
+    final picked = await showPelunaDateRangePicker(
       context: context,
+      weekStart: weekStart,
       firstDate: DateTime(today.year - 50, 1, 1),
       lastDate: DateTime(today.year + 50, 12, 31),
+      currentDate: today,
       initialDateRange: DateTimeRange(
         start: initialStart.isAfter(initialEnd) ? initialEnd : initialStart,
         end: initialEnd,
@@ -700,12 +693,11 @@ class _SearchFilterSheet extends ConsumerWidget {
     final notifier = ref.read(diarySearchQueryProvider.notifier);
     final today = dateOnly(ref.watch(nowProvider)());
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
 
     return DraggableScrollableSheet(
-      initialChildSize: 0.78,
+      initialChildSize: 0.68,
       minChildSize: 0.45,
-      maxChildSize: 0.94,
+      maxChildSize: 0.92,
       expand: false,
       builder: (context, scrollController) {
         return Column(
@@ -721,9 +713,9 @@ class _SearchFilterSheet extends ConsumerWidget {
                     ),
                   ),
                   const Spacer(),
-                  if (query.hasActiveFilters)
+                  if (query.hasNonTagFilters)
                     TextButton(
-                      onPressed: notifier.clearFilters,
+                      onPressed: notifier.clearNonTagFilters,
                       child: const Text('Reset'),
                     ),
                 ],
@@ -735,21 +727,6 @@ class _SearchFilterSheet extends ConsumerWidget {
                 controller: scrollController,
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
                 children: [
-                  const _FilterSectionTitle('Search in'),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final scope in DiarySearchScope.values)
-                        ChoiceChip(
-                          label: Text(scope.label),
-                          selected: query.scope == scope,
-                          onSelected: (_) => notifier.setScope(scope),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
                   const _FilterSectionTitle('Score'),
                   const SizedBox(height: 8),
                   Wrap(
@@ -844,36 +821,6 @@ class _SearchFilterSheet extends ConsumerWidget {
                           onPressed: notifier.clearDateRange,
                         ),
                     ],
-                  ),
-                  const SizedBox(height: 20),
-                  const _FilterSectionTitle('Tags'),
-                  const SizedBox(height: 8),
-                  Card.filled(
-                    margin: EdgeInsets.zero,
-                    clipBehavior: Clip.antiAlias,
-                    child: ListTile(
-                      leading: const Icon(Icons.tag),
-                      title: Text(
-                        query.tags.isEmpty
-                            ? 'Choose tags'
-                            : query.tags.map((t) => '#$t').join(', '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      subtitle: Text(
-                        query.tags.isEmpty
-                            ? 'Search & select from all saved tags'
-                            : '${query.tags.length} selected',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () {
-                        Navigator.of(context).pop();
-                        onOpenTags();
-                      },
-                    ),
                   ),
                 ],
               ),

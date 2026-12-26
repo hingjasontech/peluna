@@ -277,6 +277,9 @@ void main() {
 
         await tester.tap(find.text('Filters'));
         await tester.pumpAndSettle();
+        // Filters sheet stays focused on Score, Weather, and Date range only.
+        expect(find.text('Search in'), findsNothing);
+        expect(find.text('Choose tags'), findsNothing);
         await tester.tap(find.widgetWithText(FilterChip, 'Cold'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Show 1 result'));
@@ -293,5 +296,46 @@ void main() {
         expect(find.text('2026-05-05'), findsOneWidget);
       },
     );
+
+    testWidgets('Filters sheet Reset keeps selected tags intact', (
+      tester,
+    ) async {
+      final today = DateTime(2026, 5, 10);
+      await tester.runAsync(() async {
+        for (final diary in sampleDiaries) {
+          await hive.put(diary.date, diary);
+        }
+      });
+
+      await tester.pumpWidget(
+        hive.wrap(
+          const MaterialApp(home: SearchPage()),
+          overrides: [nowProvider.overrideWithValue(() => today)],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Pick #coffee from the dedicated Tags button.
+      await tester.tap(find.widgetWithText(ActionChip, 'Tags'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(CheckboxListTile, '#coffee'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Show 2 results'));
+      await tester.pumpAndSettle();
+      expect(find.text('2 matches'), findsOneWidget);
+
+      // Add a Weather filter in Filters, then tap Reset inside Filters.
+      await tester.tap(find.widgetWithText(ActionChip, 'Filters'));
+      await tester.pumpAndSettle();
+      expect(find.text('Reset'), findsNothing);
+      await tester.tap(find.widgetWithText(FilterChip, 'Cold'));
+      await tester.pumpAndSettle();
+      expect(find.text('Show 1 result'), findsOneWidget);
+
+      await tester.tap(find.text('Reset'));
+      await tester.pumpAndSettle();
+      // Cold is cleared, #coffee remains selected (2 results).
+      expect(find.text('Show 2 results'), findsOneWidget);
+    });
   });
 }

@@ -8,8 +8,10 @@ import 'package:peluna/models/diary_model.dart';
 import 'package:peluna/models/week_start.dart';
 import 'package:peluna/providers/app_providers.dart';
 import 'package:peluna/providers/settings_providers.dart';
+import 'package:peluna/views/pages/analytics_page.dart';
 import 'package:peluna/views/pages/home_page.dart';
 import 'package:peluna/views/pages/settings_page.dart';
+import 'package:peluna/views/widgets/peluna_date_range_picker.dart';
 import 'package:peluna/views/widgets/settings_section.dart';
 
 import 'support/test_harness.dart';
@@ -140,5 +142,96 @@ void main() {
       );
       expect(calendar.startingDayOfWeek, StartingDayOfWeek.monday);
     });
+  });
+
+  group('Date range picker week start', () {
+    List<String> readHeaderOrder(WidgetTester tester) {
+      final headers = <({double dx, String text})>[];
+      const letters = {'S', 'M', 'T', 'W', 'F'};
+      for (final element in find.byType(Text).evaluate()) {
+        final widget = element.widget as Text;
+        final text = widget.data;
+        if (text == null || !letters.contains(text)) continue;
+        final box = element.renderObject as RenderBox?;
+        if (box == null || !box.hasSize) continue;
+        final offset = box.localToGlobal(Offset.zero);
+        headers.add((dx: offset.dx, text: text));
+      }
+      headers.sort((a, b) => a.dx.compareTo(b.dx));
+      return headers.map((entry) => entry.text).toList();
+    }
+
+    for (final entry in {
+      WeekStart.monday: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+      WeekStart.sunday: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
+      WeekStart.saturday: ['S', 'S', 'M', 'T', 'W', 'T', 'F'],
+    }.entries) {
+      testWidgets('showPelunaDateRangePicker starts on ${entry.key.label}', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: TextButton(
+                  onPressed: () {
+                    showPelunaDateRangePicker(
+                      context: context,
+                      weekStart: entry.key,
+                      firstDate: DateTime(2026, 1, 1),
+                      lastDate: DateTime(2026, 12, 31),
+                      currentDate: DateTime(2026, 12, 26),
+                      initialDateRange: DateTimeRange(
+                        start: DateTime(2026, 12, 20),
+                        end: DateTime(2026, 12, 26),
+                      ),
+                    );
+                  },
+                  child: const Text('Open'),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Open'));
+        await tester.pumpAndSettle();
+
+        expect(readHeaderOrder(tester), entry.value);
+      });
+    }
+
+    testWidgets(
+      'Analytics custom range picker respects Start of Week setting',
+      (tester) async {
+        final today = DateTime(2026, 12, 26);
+        await tester.runAsync(() async {
+          await hive.put(
+            DateTime(2026, 12, 20),
+            Diary(DateTime(2026, 12, 20), 'Good day', 1, 'Balanced', null),
+          );
+          await SettingsRepository(
+            hive.settingsBox,
+          ).setWeekStart(WeekStart.monday);
+        });
+
+        await tester.pumpWidget(
+          hive.wrap(
+            const MaterialApp(home: Scaffold(body: AnalyticsPage())),
+            overrides: [nowProvider.overrideWithValue(() => today)],
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Open the range dropdown and choose Custom.
+        await tester.tap(find.byIcon(Icons.arrow_drop_down));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Custom'));
+        await tester.tap(find.text('Custom'));
+        await tester.pumpAndSettle();
+
+        expect(readHeaderOrder(tester), ['M', 'T', 'W', 'T', 'F', 'S', 'S']);
+      },
+    );
   });
 }

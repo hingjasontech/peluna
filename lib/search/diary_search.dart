@@ -58,13 +58,20 @@ class DiarySearchQuery {
 
   bool get hasScoreFilter => scores.isNotEmpty || includeUnscored;
 
-  int get activeFilterCount {
+  int get nonTagFilterCount {
     var count = 0;
-    if (scope != DiarySearchScope.all) count++;
     if (hasScoreFilter) count++;
     if (weathers.isNotEmpty) count++;
-    if (tags.isNotEmpty) count++;
     if (hasDateRange) count++;
+    return count;
+  }
+
+  bool get hasNonTagFilters => nonTagFilterCount > 0;
+
+  int get activeFilterCount {
+    var count = nonTagFilterCount;
+    if (scope != DiarySearchScope.all) count++;
+    if (tags.isNotEmpty) count++;
     return count;
   }
 
@@ -97,6 +104,10 @@ class DiarySearchQuery {
       endDate: clearDateRange ? null : endDate ?? this.endDate,
       sort: sort ?? this.sort,
     );
+  }
+
+  DiarySearchQuery clearNonTagFilters() {
+    return DiarySearchQuery(text: text, tags: tags, sort: sort);
   }
 
   DiarySearchQuery clearFilters() {

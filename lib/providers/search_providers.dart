@@ -66,6 +66,8 @@ class DiarySearchQueryNotifier extends Notifier<DiarySearchQuery> {
 
   void setSort(DiarySearchSort sort) => state = state.copyWith(sort: sort);
 
+  void clearNonTagFilters() => state = state.clearNonTagFilters();
+
   void clearFilters() => state = state.clearFilters();
 
   void reset() => state = const DiarySearchQuery();

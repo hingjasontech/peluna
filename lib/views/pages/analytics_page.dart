@@ -10,6 +10,7 @@ import 'package:peluna/views/widgets/analytics/analytics_controls.dart';
 import 'package:peluna/views/widgets/analytics/monthly_score_card.dart';
 import 'package:peluna/views/widgets/analytics/score_calendar_card.dart';
 import 'package:peluna/views/widgets/analytics/score_card.dart';
+import 'package:peluna/views/widgets/peluna_date_range_picker.dart';
 
 class AnalyticsPage extends ConsumerWidget {
   const AnalyticsPage({super.key});
@@ -149,6 +150,7 @@ class _EmptyAnalytics extends StatelessWidget {
 
 Future<void> _pickCustomRange(BuildContext context, WidgetRef ref) async {
   final today = ref.read(analyticsTodayProvider);
+  final weekStart = ref.read(weekStartProvider);
   final request = ref.read(analyticsRangeProvider);
   final period = ref.read(analyticsPeriodProvider);
   final defaultStart = period?.start ?? today;
@@ -160,10 +162,12 @@ Future<void> _pickCustomRange(BuildContext context, WidgetRef ref) async {
       ? request.customEnd ?? defaultEnd
       : defaultEnd;
 
-  final picked = await showDateRangePicker(
+  final picked = await showPelunaDateRangePicker(
     context: context,
+    weekStart: weekStart,
     firstDate: DateTime(today.year - 50, 1, 1),
     lastDate: today,
+    currentDate: today,
     initialDateRange: DateTimeRange(start: start, end: end),
     helpText: 'Select a date range',
     saveText: 'Apply',
