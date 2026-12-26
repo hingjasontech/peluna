@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'package:peluna/models/diary_model.dart';
 
 /// In-progress state of a diary entry while it is being edited.
@@ -20,7 +22,7 @@ class DiaryDraft {
       content: diary.content ?? '',
       score: diary.score,
       weather: diary.weather,
-      tags: List<String>.from(diary.tags ?? const <String>[]),
+      tags: List<String>.unmodifiable(diary.tags ?? const <String>[]),
     );
   }
 
@@ -29,6 +31,23 @@ class DiaryDraft {
   final int? score;
   final String? weather;
   final List<String> tags;
+
+  /// Whether this draft differs from the stored [existing] entry.
+  ///
+  /// An untouched draft for a day without a saved diary returns false, so
+  /// browsing or backing out of an empty day does not create blank entries.
+  bool hasChangesFrom(Diary? existing) {
+    if (existing == null) {
+      return content.isNotEmpty ||
+          score != null ||
+          weather != null ||
+          tags.isNotEmpty;
+    }
+    return content != (existing.content ?? '') ||
+        score != existing.score ||
+        weather != existing.weather ||
+        !listEquals(tags, existing.tags ?? const <String>[]);
+  }
 
   DiaryDraft copyWith({
     String? content,
@@ -43,9 +62,24 @@ class DiaryDraft {
       content: content ?? this.content,
       score: clearScore ? null : score ?? this.score,
       weather: clearWeather ? null : weather ?? this.weather,
-      tags: tags ?? this.tags,
+      tags: tags != null ? List<String>.unmodifiable(tags) : this.tags,
     );
   }
 
-  Diary toDiary() => Diary(date, content, score, weather, tags);
+  Diary toDiary() =>
+      Diary(date, content, score, weather, List<String>.from(tags));
+
+  @override
+  bool operator ==(Object other) {
+    return other is DiaryDraft &&
+        other.date == date &&
+        other.content == content &&
+        other.score == score &&
+        other.weather == weather &&
+        listEquals(other.tags, tags);
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(date, content, score, weather, Object.hashAll(tags));
 }

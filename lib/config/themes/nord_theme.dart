@@ -64,7 +64,7 @@ class NordThemeSpec extends ThemeSpec {
     final card = light ? _nord5 : _nord1;
     final text = light ? _nord0 : _nord6;
     final subtext = light ? _nord3 : _nord4;
-    final outline = light ? _nord3 : _nord3;
+    const outline = _nord3;
     final outlineVariant = light ? _nord4 : _nord2;
 
     final scheme = ColorScheme(

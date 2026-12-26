@@ -1,20 +1,48 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:peluna/models/calendar_view_mode.dart';
 import 'package:peluna/models/diary_draft.dart';
 import 'package:peluna/models/diary_model.dart';
 import 'package:peluna/providers/app_providers.dart';
 
+import 'package:peluna/utils/utils.dart';
+
 /// The day currently selected on the home calendar.
 class SelectedDateNotifier extends Notifier<DateTime> {
   @override
-  DateTime build() => ref.read(nowProvider)();
+  DateTime build() => dateOnly(ref.read(nowProvider)());
 
-  void select(DateTime day) => state = day;
+  void select(DateTime day) => state = dateOnly(day);
 }
 
 final selectedDateProvider = NotifierProvider<SelectedDateNotifier, DateTime>(
   SelectedDateNotifier.new,
 );
+
+/// The calendar day currently focused in the home calendar header/viewport.
+class FocusedDateNotifier extends Notifier<DateTime> {
+  @override
+  DateTime build() => dateOnly(ref.read(nowProvider)());
+
+  void focus(DateTime day) => state = dateOnly(day);
+}
+
+final focusedDateProvider = NotifierProvider<FocusedDateNotifier, DateTime>(
+  FocusedDateNotifier.new,
+);
+
+/// Current granularity of the home calendar (week, month, or year).
+class CalendarViewModeNotifier extends Notifier<CalendarViewMode> {
+  @override
+  CalendarViewMode build() => CalendarViewMode.month;
+
+  void select(CalendarViewMode mode) => state = mode;
+}
+
+final calendarViewModeProvider =
+    NotifierProvider<CalendarViewModeNotifier, CalendarViewMode>(
+      CalendarViewModeNotifier.new,
+    );
 
 /// A counter that ticks on every change to the diary box.
 ///

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:hive_ce/hive.dart';
 
 import 'package:peluna/config/themes/app_themes.dart';
+import 'package:peluna/models/date_format_option.dart';
 import 'package:peluna/models/security_settings.dart';
 import 'package:peluna/models/theme_settings.dart';
 import 'package:peluna/models/week_start.dart';
@@ -17,6 +18,7 @@ class SettingsRepository {
   static const String _showCalendarScoreKey = 'show_calendar_score';
   static const String _legacyShowCalendarMoodKey = 'show_calendar_mood';
   static const String _weekStartKey = 'week_start';
+  static const String _dateFormatKey = 'date_format';
   static const String _themeModeKey = 'theme_mode';
   static const String _themeIdKey = 'theme_id';
   static const String _themeOverridesKey = 'theme_overrides';
@@ -47,6 +49,13 @@ class SettingsRepository {
 
   Future<void> setWeekStart(WeekStart value) =>
       _box.put(_weekStartKey, value.name);
+
+  /// How dates are displayed across the UI, defaulting to `YYYY-MM-DD`.
+  DateFormatOption get dateFormat =>
+      DateFormatOption.fromName(_box.get(_dateFormatKey) as String?);
+
+  Future<void> setDateFormat(DateFormatOption value) =>
+      _box.put(_dateFormatKey, value.name);
 
   /// Whether the app follows the system brightness or forces one.
   ThemeMode get themeMode =>

@@ -27,45 +27,38 @@ class _ScoreMenuWidgetState extends State<ScoreMenuWidget> {
       title: const Text('Select Score'),
       content: SizedBox(
         width: double.maxFinite,
-        child: ListView.builder(
-          shrinkWrap: true,
-          itemCount: Score.values.length,
-          itemBuilder: (_, index) {
-            return RadioGroup<int>(
-              groupValue: _selectedScore,
-              onChanged: (value) {
-                setState(() {
-                  _selectedScore = value;
-                });
-              },
-              child: RadioListTile(
-                minVerticalPadding: 12,
-                value: Score.values[index],
-                title: Row(
-                  spacing: 8,
-                  children: [
-                    ScoreCircleWidget(index: index),
-                    Text(Score.labels[index]),
-                  ],
-                ),
-              ),
-            );
-          },
+        child: RadioGroup<int>(
+          groupValue: _selectedScore,
+          onChanged: (value) => setState(() => _selectedScore = value),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var index = 0; index < Score.values.length; index++)
+                  RadioListTile<int>(
+                    minVerticalPadding: 12,
+                    value: Score.values[index],
+                    title: Row(
+                      spacing: 8,
+                      children: [
+                        ScoreCircleWidget(index: index),
+                        Text(Score.labels[index]),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
       actions: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(_selectedScore),
-              child: const Text('Save'),
-            ),
-          ],
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(_selectedScore),
+          child: const Text('Save'),
         ),
       ],
     );

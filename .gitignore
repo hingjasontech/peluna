@@ -125,3 +125,7 @@ app.*.symbols
 
 # Landing site deploy key
 peluna_hero_deploy*
+
+# IDE files
+.idea/
+*.iml

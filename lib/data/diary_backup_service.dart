@@ -25,11 +25,11 @@ class DiaryBackupService {
     return entries;
   }
 
-  /// Parses a JSON backup and stores every entry, replacing by date.
+  /// Parses and validates a JSON backup without writing to the box.
   ///
-  /// Returns the number of imported entries. Throws [FormatException] when the
-  /// content is empty or holds no valid entries.
-  Future<int> importFromJsonString(String jsonContent) async {
+  /// Throws [FormatException] when the content is empty, malformed, or holds
+  /// no valid entries.
+  List<Diary> parseFromJsonString(String jsonContent) {
     if (jsonContent.trim().isEmpty) {
       throw const FormatException('File is empty.');
     }
@@ -39,8 +39,26 @@ class DiaryBackupService {
       throw const FormatException('No valid diary entries found.');
     }
 
-    await _diaries.saveAll(parsed);
-    return parsed.length;
+    return List<Diary>.unmodifiable(parsed);
+  }
+
+  /// Stores already-parsed [diaries], replacing existing entries by date.
+  Future<int> importDiaries(Iterable<Diary> diaries) async {
+    final list = diaries.toList(growable: false);
+    if (list.isEmpty) {
+      throw const FormatException('No valid diary entries found.');
+    }
+    await _diaries.saveAll(list);
+    return list.length;
+  }
+
+  /// Parses a JSON backup and stores every entry, replacing by date.
+  ///
+  /// Returns the number of imported entries. Throws [FormatException] when the
+  /// content is empty or holds no valid entries.
+  Future<int> importFromJsonString(String jsonContent) async {
+    final parsed = parseFromJsonString(jsonContent);
+    return importDiaries(parsed);
   }
 
   List<Diary> _parse(dynamic decoded) {

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:peluna/config/themes/app_themes.dart';
@@ -68,4 +69,30 @@ class ThemeSettings {
     };
     return ThemeSettings(themeId: this.themeId, overrides: next);
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! ThemeSettings || other.themeId != themeId) return false;
+    if (other.overrides.length != overrides.length) return false;
+    for (final entry in overrides.entries) {
+      if (!mapEquals(other.overrides[entry.key], entry.value)) return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    themeId,
+    Object.hashAllUnordered(
+      overrides.entries.map(
+        (entry) => Object.hash(
+          entry.key,
+          Object.hashAllUnordered(
+            entry.value.entries.map((kv) => Object.hash(kv.key, kv.value)),
+          ),
+        ),
+      ),
+    ),
+  );
 }

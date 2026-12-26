@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:peluna/models/date_format_option.dart';
 import 'package:peluna/models/week_start.dart';
 import 'package:peluna/providers/app_providers.dart';
 
@@ -11,11 +12,11 @@ class ShowCalendarScoreNotifier extends Notifier<bool> {
   @override
   bool build() => ref.read(settingsRepositoryProvider).showCalendarScore;
 
-  void toggle() => setVisible(!state);
+  Future<void> toggle() => setVisible(!state);
 
-  void setVisible(bool value) {
+  Future<void> setVisible(bool value) async {
     state = value;
-    ref.read(settingsRepositoryProvider).setShowCalendarScore(value);
+    await ref.read(settingsRepositoryProvider).setShowCalendarScore(value);
   }
 }
 
@@ -32,12 +33,28 @@ class WeekStartNotifier extends Notifier<WeekStart> {
   @override
   WeekStart build() => ref.read(settingsRepositoryProvider).weekStart;
 
-  void select(WeekStart value) {
+  Future<void> select(WeekStart value) async {
     state = value;
-    ref.read(settingsRepositoryProvider).setWeekStart(value);
+    await ref.read(settingsRepositoryProvider).setWeekStart(value);
   }
 }
 
 final weekStartProvider = NotifierProvider<WeekStartNotifier, WeekStart>(
   WeekStartNotifier.new,
 );
+
+/// How diary dates are formatted in the UI, defaulting to `YYYY-MM-DD`.
+class DateFormatNotifier extends Notifier<DateFormatOption> {
+  @override
+  DateFormatOption build() => ref.read(settingsRepositoryProvider).dateFormat;
+
+  Future<void> select(DateFormatOption value) async {
+    state = value;
+    await ref.read(settingsRepositoryProvider).setDateFormat(value);
+  }
+}
+
+final dateFormatProvider =
+    NotifierProvider<DateFormatNotifier, DateFormatOption>(
+      DateFormatNotifier.new,
+    );

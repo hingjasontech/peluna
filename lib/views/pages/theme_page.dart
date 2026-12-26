@@ -57,11 +57,17 @@ class ThemePage extends ConsumerWidget {
   }
 }
 
-void _select(BuildContext context, WidgetRef ref, ThemeSpec spec) {
+Future<void> _select(
+  BuildContext context,
+  WidgetRef ref,
+  ThemeSpec spec,
+) async {
   if (ref.read(themeSettingsProvider).spec.id == spec.id) return;
 
-  ref.read(themeSettingsProvider.notifier).selectTheme(spec.id);
-  AppSnackBar.show(context, 'Theme set to ${spec.label}');
+  await ref.read(themeSettingsProvider.notifier).selectTheme(spec.id);
+  if (context.mounted) {
+    AppSnackBar.show(context, 'Theme set to ${spec.label}');
+  }
 }
 
 Future<void> _reset(BuildContext context, WidgetRef ref, ThemeSpec spec) async {
@@ -70,8 +76,10 @@ Future<void> _reset(BuildContext context, WidgetRef ref, ThemeSpec spec) async {
   final confirmed = await confirmThemeReset(context, spec);
   if (!confirmed || !context.mounted) return;
 
-  ref.read(themeSettingsProvider.notifier).resetTheme(spec.id);
-  AppSnackBar.show(context, '${spec.label} reset to defaults.');
+  await ref.read(themeSettingsProvider.notifier).resetTheme(spec.id);
+  if (context.mounted) {
+    AppSnackBar.show(context, '${spec.label} reset to defaults.');
+  }
 }
 
 class _ThemeCard extends StatelessWidget {

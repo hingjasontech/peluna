@@ -76,6 +76,12 @@ class DiaryCardWidget extends ConsumerWidget {
     final currentDiary = ref.watch(selectedDiaryProvider);
     if (currentDiary == null) return const SizedBox.shrink();
 
+    final scoreIndex = currentDiary.score == null
+        ? -1
+        : Score.getIndex(currentDiary.score!);
+    final weatherIcon = Weather.iconFor(currentDiary.weather);
+    final hasBadges = scoreIndex != -1 || weatherIcon != null;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Card.filled(
@@ -98,40 +104,27 @@ class DiaryCardWidget extends ConsumerWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-
-                  if (currentDiary.score != null ||
-                      currentDiary.weather != null)
-                    const Divider(),
-
-                  Row(
-                    spacing: 8,
-                    children: [
-                      if (currentDiary.score != null &&
-                          Score.getIndex(currentDiary.score!) != -1)
-                        SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: FittedBox(
-                            child: ScoreCircleWidget(
-                              index: Score.getIndex(currentDiary.score!),
+                  if (hasBadges) const Divider(),
+                  if (hasBadges)
+                    Row(
+                      spacing: 8,
+                      children: [
+                        if (scoreIndex != -1)
+                          SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: FittedBox(
+                              child: ScoreCircleWidget(index: scoreIndex),
                             ),
                           ),
-                        ),
-                      if (currentDiary.weather != null &&
-                          Weather.getIndex(currentDiary.weather!) != -1)
-                        SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: FittedBox(
-                            child: Icon(
-                              Weather.weatherIcon[Weather.getIndex(
-                                currentDiary.weather!,
-                              )],
-                            ),
+                        if (weatherIcon != null)
+                          SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: FittedBox(child: Icon(weatherIcon)),
                           ),
-                        ),
-                    ],
-                  ),
+                      ],
+                    ),
                 ],
               ),
             ),

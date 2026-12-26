@@ -29,40 +29,32 @@ class _WeekStartMenuWidgetState extends State<WeekStartMenuWidget> {
       title: const Text('Start of Week'),
       content: SizedBox(
         width: double.maxFinite,
-        child: ListView.builder(
-          shrinkWrap: true,
-          itemCount: WeekStart.values.length,
-          itemBuilder: (_, index) {
-            final start = WeekStart.values[index];
-            return RadioGroup<WeekStart>(
-              groupValue: _selected,
-              onChanged: (value) {
-                if (value != null) {
-                  setState(() => _selected = value);
-                }
-              },
-              child: RadioListTile<WeekStart>(
-                minVerticalPadding: 12,
-                value: start,
-                title: Text(start.label),
-              ),
-            );
+        child: RadioGroup<WeekStart>(
+          groupValue: _selected,
+          onChanged: (value) {
+            if (value != null) setState(() => _selected = value);
           },
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final start in WeekStart.values)
+                RadioListTile<WeekStart>(
+                  minVerticalPadding: 12,
+                  value: start,
+                  title: Text(start.label),
+                ),
+            ],
+          ),
         ),
       ),
       actions: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(_selected),
-              child: const Text('Save'),
-            ),
-          ],
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(_selected),
+          child: const Text('Save'),
         ),
       ],
     );

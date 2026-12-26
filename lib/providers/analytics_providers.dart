@@ -4,11 +4,12 @@ import 'package:peluna/analytics/score_analytics.dart';
 import 'package:peluna/providers/app_providers.dart';
 import 'package:peluna/providers/diary_providers.dart';
 
-/// Today as a local calendar date. Overridable in tests for deterministic
-/// ranges.
+/// Today as a local calendar date, derived from [nowProvider].
+///
+/// Overridable directly or via [nowProvider] for deterministic tests and
+/// screenshot captures.
 final analyticsTodayProvider = Provider<DateTime>((ref) {
-  final now = DateTime.now();
-  return dateOnly(now);
+  return dateOnly(ref.watch(nowProvider)());
 });
 
 class AnalyticsRangeRequest {
@@ -23,6 +24,18 @@ class AnalyticsRangeRequest {
   final DateTime anchor;
   final DateTime? customStart;
   final DateTime? customEnd;
+
+  @override
+  bool operator ==(Object other) {
+    return other is AnalyticsRangeRequest &&
+        other.type == type &&
+        other.anchor == anchor &&
+        other.customStart == customStart &&
+        other.customEnd == customEnd;
+  }
+
+  @override
+  int get hashCode => Object.hash(type, anchor, customStart, customEnd);
 }
 
 class AnalyticsRangeNotifier extends Notifier<AnalyticsRangeRequest> {

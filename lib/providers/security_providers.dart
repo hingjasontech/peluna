@@ -59,6 +59,31 @@ class AppLockState {
     final remaining = until.difference(now);
     return remaining.isNegative ? Duration.zero : remaining;
   }
+
+  @override
+  bool operator ==(Object other) {
+    return other is AppLockState &&
+        other.enabled == enabled &&
+        other.locked == locked &&
+        other.method == method &&
+        other.biometricEnabled == biometricEnabled &&
+        other.autoLockSeconds == autoLockSeconds &&
+        other.pinLength == pinLength &&
+        other.failedAttempts == failedAttempts &&
+        other.lockoutUntil == lockoutUntil;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    enabled,
+    locked,
+    method,
+    biometricEnabled,
+    autoLockSeconds,
+    pinLength,
+    failedAttempts,
+    lockoutUntil,
+  );
 }
 
 class UnlockResult {

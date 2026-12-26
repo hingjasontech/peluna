@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:peluna/analytics/score_analytics.dart';
 import 'package:peluna/config/constant.dart';
 import 'package:peluna/models/week_start.dart';
+import 'package:peluna/utils/utils.dart';
 
 const List<String> _monthsShort = [
   'Jan',
@@ -34,17 +35,7 @@ const List<String> _monthsLong = [
   'December',
 ];
 
-const List<String> _weekdaysShort = [
-  'Mon',
-  'Tue',
-  'Wed',
-  'Thu',
-  'Fri',
-  'Sat',
-  'Sun',
-];
-
-String signedInt(int value) => value > 0 ? '+$value' : '$value';
+String signedInt(int value) => Score.format(value);
 
 /// Maps a net score to the same green/orange/red palette as scores.
 Color scoreColor(int score) {
@@ -67,7 +58,7 @@ String monthShort(DateTime date) => _monthsShort[date.month - 1];
 
 String countDays(int count) => '$count ${count == 1 ? 'day' : 'days'}';
 
-String weekdayShort(int weekday) => _weekdaysShort[weekday - 1];
+String weekdayShort(int weekday) => weekdayShortForWeekday(weekday);
 
 List<String> weekdayLabels(WeekStart weekStart) {
   final startWeekday = switch (weekStart) {
@@ -77,7 +68,7 @@ List<String> weekdayLabels(WeekStart weekStart) {
   };
   return [
     for (var offset = 0; offset < 7; offset++)
-      _weekdaysShort[(startWeekday - 1 + offset) % 7],
+      weekdayShortForWeekday(((startWeekday - 1 + offset) % 7) + 1),
   ];
 }
 

@@ -1,21 +1,17 @@
-import 'dart:convert';
-
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:share_plus/share_plus.dart';
 
+import 'package:peluna/models/date_format_option.dart';
 import 'package:peluna/models/theme_settings.dart';
 import 'package:peluna/models/week_start.dart';
-import 'package:peluna/providers/app_providers.dart';
 import 'package:peluna/providers/security_providers.dart';
 import 'package:peluna/providers/settings_providers.dart';
 import 'package:peluna/providers/theme_providers.dart';
-import 'package:peluna/utils/utils.dart';
 import 'package:peluna/views/widgets/about_settings_section.dart';
 import 'package:peluna/views/widgets/app_snack_bar.dart';
+import 'package:peluna/views/widgets/data_actions.dart';
+import 'package:peluna/views/widgets/date_format_menu_widget.dart';
 import 'package:peluna/views/widgets/security_actions.dart';
 import 'package:peluna/views/widgets/settings_section.dart';
 import 'package:peluna/views/widgets/theme_mode_menu_widget.dart';
@@ -30,6 +26,7 @@ class SettingsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final weekStart = ref.watch(weekStartProvider);
+    final dateFormat = ref.watch(dateFormatProvider);
     final showScore = ref.watch(showCalendarScoreProvider);
     final themeMode = ref.watch(themeModeProvider);
     final themeSettings = ref.watch(themeSettingsProvider);
@@ -89,6 +86,19 @@ class SettingsPage extends ConsumerWidget {
                       onTap: () => _pickWeekStart(context, ref),
                     ),
                     SettingsTile(
+                      title: 'Date Format',
+                      icon: Icons.calendar_today_outlined,
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(dateFormat.label),
+                          const SizedBox(width: 4),
+                          const Icon(Icons.chevron_right),
+                        ],
+                      ),
+                      onTap: () => _pickDateFormat(context, ref),
+                    ),
+                    SettingsTile(
                       title: 'Show Scores on Calendar',
                       icon: Icons.visibility_outlined,
                       trailing: Switch(
@@ -142,18 +152,18 @@ class SettingsPage extends ConsumerWidget {
                     SettingsTile(
                       title: 'Export Diaries',
                       icon: Icons.file_upload_outlined,
-                      onTap: () => _exportDiaries(context, ref),
+                      onTap: () => exportDiaries(context, ref),
                     ),
                     SettingsTile(
                       title: 'Import Diaries',
                       icon: Icons.file_download_outlined,
-                      onTap: () => _importDiaries(context, ref),
+                      onTap: () => importDiaries(context, ref),
                     ),
                     SettingsTile(
-                      title: 'Clear All Diary',
+                      title: 'Clear All Diaries',
                       icon: Icons.delete_outline,
                       danger: true,
-                      onTap: () => _clearAllDiaries(context, ref),
+                      onTap: () => clearAllDiaries(context, ref),
                     ),
                   ],
                 ),
@@ -175,7 +185,7 @@ Future<void> _pickThemeMode(BuildContext context, WidgetRef ref) async {
 
   if (selected == null) return;
 
-  ref.read(themeModeProvider.notifier).select(selected);
+  await ref.read(themeModeProvider.notifier).select(selected);
 
   if (context.mounted) {
     AppSnackBar.show(context, 'Theme mode: ${selected.label}');
@@ -190,193 +200,25 @@ Future<void> _pickWeekStart(BuildContext context, WidgetRef ref) async {
 
   if (selected == null) return;
 
-  ref.read(weekStartProvider.notifier).select(selected);
+  await ref.read(weekStartProvider.notifier).select(selected);
 
   if (context.mounted) {
     AppSnackBar.show(context, 'Week starts on ${selected.label}');
   }
 }
 
-Future<void> _exportDiaries(BuildContext context, WidgetRef ref) async {
-  final backup = ref.read(diaryBackupServiceProvider);
-
-  if (backup.isEmpty) {
-    AppSnackBar.show(context, 'No diaries to export.');
-    return;
-  }
-
-  final confirmed = await showDialog<bool>(
+Future<void> _pickDateFormat(BuildContext context, WidgetRef ref) async {
+  final selected = await showDialog<DateFormatOption>(
     context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: const Text('Export Diaries'),
-      content: const Text(
-        'This backup is unencrypted plaintext — anyone with the file can read '
-        'every entry.\n\n'
-        'Only share it somewhere you trust.',
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(false),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(dialogContext).pop(true),
-          child: const Text('Export'),
-        ),
-      ],
-    ),
+    builder: (_) =>
+        DateFormatMenuWidget(selected: ref.read(dateFormatProvider)),
   );
 
-  if (confirmed != true || !context.mounted) return;
+  if (selected == null) return;
 
-  try {
-    final exportList = backup.exportToJson();
-    final jsonString = const JsonEncoder.withIndent('  ').convert(exportList);
-    final bytes = Uint8List.fromList(utf8.encode(jsonString));
-    final fileName = 'peluna_diaries_${dateToString(DateTime.now())}.json';
+  await ref.read(dateFormatProvider.notifier).select(selected);
 
-    if (!kIsWeb &&
-        (defaultTargetPlatform == TargetPlatform.android ||
-            defaultTargetPlatform == TargetPlatform.iOS)) {
-      final result = await SharePlus.instance.share(
-        ShareParams(
-          files: [
-            XFile.fromData(bytes, mimeType: 'application/json', name: fileName),
-          ],
-          subject: 'Peluna Diaries Backup',
-        ),
-      );
-
-      if (context.mounted && result.status != ShareResultStatus.dismissed) {
-        AppSnackBar.show(context, 'Exported ${exportList.length} diaries.');
-      }
-    } else {
-      final uri = await FilePicker.saveFile(
-        dialogTitle: 'Export Diaries',
-        fileName: fileName,
-        bytes: bytes,
-        mimeType: 'application/json',
-        type: FileType.custom,
-        allowedExtensions: ['json'],
-      );
-
-      if (uri != null && context.mounted) {
-        AppSnackBar.show(context, 'Exported ${exportList.length} diaries.');
-      }
-    }
-  } catch (e) {
-    if (context.mounted) {
-      AppSnackBar.show(context, 'Export failed: $e');
-    }
+  if (context.mounted) {
+    AppSnackBar.show(context, 'Date format: ${selected.label}');
   }
-}
-
-Future<void> _importDiaries(BuildContext context, WidgetRef ref) async {
-  try {
-    final pickedFile = await FilePicker.pickFile(
-      dialogTitle: 'Import Diaries',
-      type: FileType.custom,
-      allowedExtensions: ['json'],
-    );
-
-    if (pickedFile == null) {
-      return;
-    }
-
-    final bytes = await pickedFile.readAsBytes();
-    if (bytes.isEmpty) {
-      if (context.mounted) {
-        AppSnackBar.show(context, 'Selected file is empty.');
-      }
-      return;
-    }
-
-    final jsonContent = utf8.decode(bytes);
-    final count = _countEntries(jsonDecode(jsonContent));
-
-    if (count == 0) {
-      if (context.mounted) {
-        AppSnackBar.show(context, 'No valid diary entries found in file.');
-      }
-      return;
-    }
-
-    if (!context.mounted) return;
-
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Import Diaries'),
-        content: Text(
-          'Found $count diary ${count == 1 ? 'entry' : 'entries'} in file.\n\n'
-          'Existing entries for matching dates will be replaced. Continue?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Import'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirm != true) return;
-
-    final importedCount = await ref
-        .read(diaryBackupServiceProvider)
-        .importFromJsonString(jsonContent);
-
-    if (context.mounted) {
-      AppSnackBar.show(
-        context,
-        'Successfully imported $importedCount diaries!',
-      );
-    }
-  } catch (e) {
-    if (context.mounted) {
-      AppSnackBar.show(context, 'Failed to import: $e');
-    }
-  }
-}
-
-void _clearAllDiaries(BuildContext context, WidgetRef ref) {
-  showDialog<void>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: const Text('Are you sure?'),
-      content: const Text('This will clear all your diaries.'),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(),
-          child: const Text('Cancel'),
-        ),
-        TextButton(
-          onPressed: () async {
-            final messenger = ScaffoldMessenger.of(context);
-            Navigator.of(dialogContext).pop();
-            await ref.read(diaryRepositoryProvider).clear();
-            AppSnackBar.showWith(messenger, 'All diaries cleared.');
-          },
-          child: const Text('Yes'),
-        ),
-      ],
-    ),
-  );
-}
-
-int _countEntries(dynamic decoded) {
-  if (decoded is List) {
-    return decoded.length;
-  }
-  if (decoded is Map && decoded['diaries'] is List) {
-    return (decoded['diaries'] as List).length;
-  }
-  if (decoded is Map) {
-    return 1;
-  }
-  return 0;
 }

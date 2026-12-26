@@ -26,30 +26,28 @@ class _WeatherMenuWidgetState extends State<WeatherMenuWidget> {
       title: const Text('Select Weather'),
       content: SizedBox(
         width: double.maxFinite,
-        child: ListView.builder(
-          shrinkWrap: true,
-          itemCount: Weather.weatherString.length,
-          itemBuilder: (_, index) {
-            return RadioGroup<String>(
-              groupValue: _selectedWeather,
-              onChanged: (value) {
-                setState(() {
-                  _selectedWeather = value;
-                });
-              },
-              child: RadioListTile(
-                minVerticalPadding: 12,
-                value: Weather.weatherString[index],
-                title: Row(
-                  spacing: 8,
-                  children: [
-                    Icon(Weather.weatherIcon[index]),
-                    Text(Weather.weatherString[index]),
-                  ],
-                ),
-              ),
-            );
-          },
+        child: RadioGroup<String>(
+          groupValue: _selectedWeather,
+          onChanged: (value) => setState(() => _selectedWeather = value),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var index = 0; index < Weather.labels.length; index++)
+                  RadioListTile<String>(
+                    minVerticalPadding: 12,
+                    value: Weather.labels[index],
+                    title: Row(
+                      spacing: 8,
+                      children: [
+                        Icon(Weather.icons[index]),
+                        Text(Weather.labels[index]),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
       actions: [

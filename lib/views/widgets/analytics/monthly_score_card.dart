@@ -53,11 +53,9 @@ class _MonthRow extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final summary = bucket.summary;
     final value = summary.netScore;
-    final valueColor = value > 0
-        ? colorScheme.primary
-        : value < 0
-        ? colorScheme.error
-        : colorScheme.onSurfaceVariant;
+    final valueColor = value == 0
+        ? colorScheme.onSurfaceVariant
+        : scoreColor(value);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:peluna/views/pages/analytics_page.dart';
 import 'package:peluna/views/pages/diary_page.dart';
 import 'package:peluna/views/pages/home_page.dart';
+import 'package:peluna/views/pages/search_page.dart';
 import 'package:peluna/views/pages/security_page.dart';
 import 'package:peluna/views/pages/settings_page.dart';
 import 'package:peluna/views/pages/tags_page.dart';
@@ -28,6 +29,12 @@ final router = GoRouter(
               name: 'home',
               builder: (context, state) => const HomePage(),
               routes: [
+                GoRoute(
+                  path: 'search',
+                  name: 'search',
+                  parentNavigatorKey: rootNavigatorKey,
+                  builder: (context, state) => const SearchPage(),
+                ),
                 GoRoute(
                   path: 'diary',
                   name: 'diary',

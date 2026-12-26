@@ -39,11 +39,16 @@ class ThemeCustomizePage extends ConsumerWidget {
                 children: [
                   if (!active)
                     FilledButton.icon(
-                      onPressed: () {
-                        ref
+                      onPressed: () async {
+                        await ref
                             .read(themeSettingsProvider.notifier)
                             .selectTheme(spec.id);
-                        AppSnackBar.show(context, 'Theme set to ${spec.label}');
+                        if (context.mounted) {
+                          AppSnackBar.show(
+                            context,
+                            'Theme set to ${spec.label}',
+                          );
+                        }
                       },
                       icon: const Icon(Icons.check),
                       label: Text('Use ${spec.label}'),
@@ -96,8 +101,10 @@ Future<void> _reset(
   final confirmed = await confirmThemeReset(context, spec);
   if (!confirmed || !context.mounted) return;
 
-  ref.read(themeSettingsProvider.notifier).resetTheme(spec.id);
-  AppSnackBar.show(context, '${spec.label} reset to defaults.');
+  await ref.read(themeSettingsProvider.notifier).resetTheme(spec.id);
+  if (context.mounted) {
+    AppSnackBar.show(context, '${spec.label} reset to defaults.');
+  }
 }
 
 class _OptionSection extends StatelessWidget {

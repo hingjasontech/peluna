@@ -1,18 +1,16 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:peluna/config/constant.dart';
-import 'package:peluna/models/diary_draft.dart';
-import 'package:peluna/models/diary_model.dart';
 import 'package:peluna/providers/app_providers.dart';
 import 'package:peluna/providers/diary_providers.dart';
+import 'package:peluna/providers/settings_providers.dart';
 import 'package:peluna/utils/utils.dart';
 import 'package:peluna/views/widgets/app_snack_bar.dart';
 import 'package:peluna/views/widgets/list_tags_widget.dart';
-import 'package:peluna/views/widgets/score_menu_widget.dart';
 import 'package:peluna/views/widgets/score_circle_widget.dart';
+import 'package:peluna/views/widgets/score_menu_widget.dart';
 import 'package:peluna/views/widgets/weather_menu_widget.dart';
 
 class DiaryPage extends ConsumerStatefulWidget {
@@ -36,12 +34,12 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
   /// Only the first frame may open the keyboard. Swiping back to the day the
   /// page was opened for should not pop the keyboard up again.
   bool _autofocusInitialDay = true;
+  bool _closing = false;
 
   @override
   void initState() {
     super.initState();
-    final selected = ref.read(selectedDateProvider);
-    _anchorDate = DateTime(selected.year, selected.month, selected.day);
+    _anchorDate = dateOnly(ref.read(selectedDateProvider));
     _date = _anchorDate;
     _pageController = PageController(initialPage: _initialPage);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -55,21 +53,28 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
     super.dispose();
   }
 
-  DateTime _dateForPage(int page) => DateTime(
-    _anchorDate.year,
-    _anchorDate.month,
-    _anchorDate.day + page - _initialPage,
-  );
+  DateTime _dateForPage(int page) => addDays(_anchorDate, page - _initialPage);
 
   DiaryEditorNotifier get _editor =>
       ref.read(diaryEditorProvider(_date).notifier);
 
-  Future<void> _save() async {
+  Future<void> _save({bool skipIfUnchanged = false}) async {
+    if (_closing) return;
+    _closing = true;
+
     final messenger = ScaffoldMessenger.of(context);
-    await _editor.save();
+    final draft = ref.read(diaryEditorProvider(_date));
+    final existing = ref.read(diaryRepositoryProvider).getByDate(_date);
+    final shouldSave = !skipIfUnchanged || draft.hasChangesFrom(existing);
+
+    if (shouldSave) {
+      await _editor.save();
+    }
     if (!mounted) return;
     context.pop();
-    AppSnackBar.showWith(messenger, 'Saved !');
+    if (shouldSave) {
+      AppSnackBar.showWith(messenger, 'Saved!');
+    }
   }
 
   /// Persists the day the user swiped away from, so moving between days never
@@ -78,7 +83,7 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
   void _saveIfChanged(DateTime date) {
     final draft = ref.read(diaryEditorProvider(date));
     final existing = ref.read(diaryRepositoryProvider).getByDate(date);
-    if (!_hasChanges(draft, existing)) return;
+    if (!draft.hasChangesFrom(existing)) return;
     ref.read(diaryEditorProvider(date).notifier).save();
   }
 
@@ -129,13 +134,17 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
   @override
   Widget build(BuildContext context) {
     final draft = ref.watch(diaryEditorProvider(_date));
+    final dateFormat = ref.watch(dateFormatProvider);
+    final weatherIcon = Weather.iconFor(draft.weather);
+    final scoreIndex = draft.score == null ? -1 : Score.getIndex(draft.score!);
 
     return PopScope(
-      // The system back gesture must not drop the day being edited either.
+      // The system back gesture must not drop edits, but backing out of an
+      // untouched empty day should not create a blank entry either.
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
-        _save();
+        _save(skipIfUnchanged: true);
       },
       child: Scaffold(
         // AppBar
@@ -146,7 +155,7 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
             children: [
               Flexible(
                 child: Text(
-                  dateToString(_date),
+                  dateFormat.format(_date),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -155,23 +164,15 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
             ],
           ),
           actionsPadding: const EdgeInsets.symmetric(horizontal: 12),
-          leading: BackButton(onPressed: _save),
+          leading: BackButton(onPressed: () => _save(skipIfUnchanged: true)),
           actions: [
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
               spacing: 12,
               children: [
-                // Weather topbar
-                if (draft.weather != null)
-                  Icon(
-                    Weather.weatherIcon[Weather.weatherString.indexOf(
-                      draft.weather!,
-                    )],
-                  ),
-                // Score topbar
-                if (draft.score != null)
-                  ScoreCircleWidget(index: Score.values.indexOf(draft.score!)),
+                if (weatherIcon != null) Icon(weatherIcon),
+                if (scoreIndex != -1) ScoreCircleWidget(index: scoreIndex),
               ],
             ),
           ],
@@ -325,8 +326,7 @@ class _DiaryDayEditorState extends ConsumerState<_DiaryDayEditor> {
       date == widget.anchorDate ||
       ref.read(diaryRepositoryProvider).getByDate(date) != null;
 
-  DateTime _dayOffset(int days) =>
-      DateTime(widget.date.year, widget.date.month, widget.date.day + days);
+  DateTime _dayOffset(int days) => addDays(widget.date, days);
 
   /// Stops any page snap still running, so the finger takes over immediately.
   void _onSwipeStart(DragStartDetails details) {
@@ -422,21 +422,4 @@ class _DiaryDayEditorState extends ConsumerState<_DiaryDayEditor> {
       ],
     );
   }
-}
-
-/// Whether [draft] holds anything that differs from the stored [existing] day.
-///
-/// A day with no stored entry and an empty draft is considered unchanged, so
-/// swiping past empty days does not save them.
-bool _hasChanges(DiaryDraft draft, Diary? existing) {
-  if (existing == null) {
-    return draft.content.isNotEmpty ||
-        draft.score != null ||
-        draft.weather != null ||
-        draft.tags.isNotEmpty;
-  }
-  return draft.content != (existing.content ?? '') ||
-      draft.score != existing.score ||
-      draft.weather != existing.weather ||
-      !listEquals(draft.tags, existing.tags ?? const <String>[]);
 }

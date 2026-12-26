@@ -28,11 +28,8 @@ class ScoreCircleWidget extends StatelessWidget {
       height: size,
       alignment: Alignment.center,
 
-      // add a '+' prefix if > 0
       child: Text(
-        Score.values[index] > 0
-            ? '+${Score.values[index]}'
-            : '${Score.values[index]}',
+        Score.format(Score.values[index]),
         style:
             textStyle ??
             TextStyle(
