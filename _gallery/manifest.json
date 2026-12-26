@@ -9,7 +9,7 @@
     "columns": 4,
     "width": 2500,
     "height": 4720,
-    "sha256": "b2e5362035a6be43161a0757575297970dd862dd026cd539bc7c142a5890837c"
+    "sha256": "b680b91ecf122017c30b98952570f3ce30b7a5254d15dd9c3ea275a0b109a086"
   },
   "categories": [
     {
@@ -52,7 +52,7 @@
       "file": "screens/home.png",
       "width": 585,
       "height": 1140,
-      "sha256": "c121d1181ee704fa514a92f05e99f215a61de75d22f82f96c2c1009c8f7093b4",
+      "sha256": "24704ff785d6775e53129acfc1821950f99912d86b05755bcbf8fd2e003645b2",
       "variants": {
         "material-light": "themes/material-light/home.png",
         "material-dark": "themes/material-dark/home.png",
@@ -69,7 +69,7 @@
       "file": "screens/home-scores-hidden.png",
       "width": 585,
       "height": 1140,
-      "sha256": "51b20bc5457fe3627046f2a3281ad0f695126d4dbfdb289aaa0bc4e4b1106e3f",
+      "sha256": "29f716bf0efb04f8b3189f9a0c1bdec1795311d7c19a67ff2fe7f561f3f369bd",
       "variants": {
         "material-light": "themes/material-light/home-scores-hidden.png",
         "material-dark": "themes/material-dark/home-scores-hidden.png",
@@ -86,7 +86,7 @@
       "file": "screens/diary.png",
       "width": 585,
       "height": 1140,
-      "sha256": "2060759a90c40ba2f62fd16a6bf407d32e88a9d9486af8b94c712b38917fe633",
+      "sha256": "7093fef14c7820496a20069f2f71f62192ee43001591e5a82ef70e637da20be9",
       "variants": {
         "material-light": "themes/material-light/diary.png",
         "material-dark": "themes/material-dark/diary.png",
@@ -103,7 +103,7 @@
       "file": "screens/score-picker.png",
       "width": 585,
       "height": 1140,
-      "sha256": "3ed4c9048ffaf7a14dff4b5e9096b97c4eb914ebf5f12e81da68f6ea37c09174",
+      "sha256": "4d46b19f1760181a8b673def9942875e0f1282d6699460bd6cd35077a70d371b",
       "variants": {
         "material-light": "themes/material-light/score-picker.png",
         "material-dark": "themes/material-dark/score-picker.png",
@@ -120,7 +120,7 @@
       "file": "screens/weather-picker.png",
       "width": 585,
       "height": 1140,
-      "sha256": "485e02be845eb2db49d515f9e446f3ff6eb55abcca1e3f1ccb6f0fc7d37a3596",
+      "sha256": "9bfd5ea9252d401d0e9a5b81cc5e02a31a88d1667d5e628a49f90c98f0817fe5",
       "variants": {
         "material-light": "themes/material-light/weather-picker.png",
         "material-dark": "themes/material-dark/weather-picker.png",
@@ -154,7 +154,7 @@
       "file": "screens/analytics.png",
       "width": 585,
       "height": 1140,
-      "sha256": "9b5a0aa4f00ac362367acfc96fd988ac9cede9400258dfb4f56d16814577cb8b",
+      "sha256": "943fdbcd616cfc2ca3daeb965fc59c7394300faf983566fc4e33a4fc4eaf5db6",
       "variants": {
         "material-light": "themes/material-light/analytics.png",
         "material-dark": "themes/material-dark/analytics.png",
@@ -171,7 +171,7 @@
       "file": "screens/analytics-28-days.png",
       "width": 585,
       "height": 1140,
-      "sha256": "cc9bbae783baf7ade58fc03201b126ca392fc6702c4144b7f515facd9e6ce70e",
+      "sha256": "2f6ae0bde9a58a142d98e0c9f8fe57717301bf3056b175d1027175baf064700e",
       "variants": {
         "material-light": "themes/material-light/analytics-28-days.png",
         "material-dark": "themes/material-dark/analytics-28-days.png",
@@ -188,7 +188,7 @@
       "file": "screens/analytics-calendar.png",
       "width": 585,
       "height": 1140,
-      "sha256": "16472f161aa18c2887e563bca32dc9eceea40b2dc01fd794deae1c42885b73fe",
+      "sha256": "bdf3b196b8c73fc3c60e9aa158f5827122f282963b80222a1c3cf9ce5d7c62e5",
       "variants": {
         "material-light": "themes/material-light/analytics-calendar.png",
         "material-dark": "themes/material-dark/analytics-calendar.png",
@@ -214,7 +214,7 @@
       "file": "screens/settings.png",
       "width": 585,
       "height": 1140,
-      "sha256": "b4baec12eb7402bb936a6f5ab0e3a0697cf139bc904648af3d96e5fef86c3c42"
+      "sha256": "b8fbecb49481e6639304d78ae787770e21132c80d1a6071c7a689710122e68db"
     },
     {
       "id": "week-start",
@@ -223,7 +223,7 @@
       "file": "screens/week-start.png",
       "width": 585,
       "height": 1140,
-      "sha256": "3d205967449bb9db25fa76cd9efb5d9e17a49f64e6b9a230cc636c7604447964"
+      "sha256": "c2a358be42364c494f61ca72719c7c4908ce7b015a984fd6d3e05361896641c4"
     },
     {
       "id": "themes",
